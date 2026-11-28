@@ -27,6 +27,7 @@ Coursework and projects arranged by week.
 ## Projects
 
 - [Memory Match](teamproject/index.html)
+- [Floodline — The Evacuation Campaign](teamproject/floodline/index.html)
 - [StudyHub](week4/studyhub/index.html)
 - [JokeLab](week6/jokelab/index.html)
 - [BookFinder](week7/solution.html)
@@ -50,7 +51,7 @@ Then open http://127.0.0.1:4173. No build or package installation is needed. You
 - `week9_2/`: performance report and audit evidence.
 - `week10/`: Git and deployment hub, portfolio, Book Search, keyboard modifications report and historical Lighthouse evidence.
 - `Week11 monday/project/` and `Week11 friday/project/`: readable React source, checks and Vite builds.
-- `teamproject/`: shared Memory Match project.
+- `teamproject/`: shared Memory Match and Floodline games.
 - `assets/`: shared styles, scripts and images.
 - `scripts/`: local server and checks.
 - Legacy exercise URLs retain compatibility pages.

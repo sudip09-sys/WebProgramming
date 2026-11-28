@@ -40,7 +40,7 @@
     pump:['E','Start pump'],
     drain:['','Let the pumps lower the water'],
     access:['E','Open the tower access door'],
-    signal:['HOLD E','Send rescue signal'],
+    signal:['HOLD E','Keep the signal active'],
     approach:['','Helicopter approaching'],
     helicopter:['E','Board the helicopter']
   };

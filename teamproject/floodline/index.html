@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#15232b">
+  <meta name="theme-color" content="#09090c">
   <meta name="description" content="Race through a flooded district, a pump station and a broadcast tower in an original three-chapter browser game.">
   <title>Floodline — The Evacuation Campaign</title>
-  <link rel="stylesheet" href="src/style.css?v=campaign">
-  <script src="src/campaign.js?v=campaign" defer></script>
-  <script src="src/simulation.js?v=campaign" defer></script>
-  <script src="src/renderer.js?v=campaign" defer></script>
-  <script src="src/sound.js?v=campaign" defer></script>
-  <script src="src/main.js?v=campaign" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="assets/floodline.css?v=arcade">
+  <script src="src/campaign.js?v=arcade" defer></script>
+  <script src="src/simulation.js?v=arcade" defer></script>
+  <script src="src/renderer.js?v=arcade" defer></script>
+  <script src="src/sound.js?v=arcade" defer></script>
+  <script src="src/main.js?v=arcade" defer></script>
 </head>
 <body>
 <main id="screen" tabindex="-1" aria-label="Floodline">
@@ -19,44 +22,65 @@
   <canvas id="weather" aria-hidden="true"></canvas>
   <div id="cover" class="cover intro" aria-hidden="true"></div>
   <header class="header">
-    <a class="brand" href="../" aria-label="Back to the team project">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span>TEAM PROJECT</span>
-    </a>
-    <button id="sound" class="utility" aria-pressed="true">Sound on</button>
+    <a class="back-link" href="../" aria-label="Back to Memory Match">← Memory Match</a>
+    <span class="brand"><span aria-hidden="true">✳ </span>FLOOD<strong>LINE</strong></span>
+    <div class="header-actions">
+      <a class="doc-link" href="README.md">README ↗</a>
+      <button id="sound" class="utility" type="button" aria-pressed="true">Sound on</button>
+    </div>
   </header>
 
   <section id="title" class="title" aria-labelledby="game-title">
-    <p class="kicker">SEOUL · EVACUATION ROUTE</p>
-    <h1 id="game-title">Floodline</h1>
-    <p class="chapter" id="chapter-title">The Last Tram</p>
-    <p class="blurb" id="chapter-summary">Find Min-jun aboard the last evacuation tram before it leaves the river district.</p>
-    <div class="chapter-select" id="chapter-select" role="group" aria-label="Select chapter">
-      <button type="button" data-chapter="0" aria-pressed="true"><b>01</b><span>The Last Tram<small class="chapter-status">Unlocked</small></span></button>
-      <button type="button" data-chapter="1" aria-pressed="false" disabled><b>02</b><span>Kill the Current<small class="chapter-status">Locked</small></span></button>
-      <button type="button" data-chapter="2" aria-pressed="false" disabled><b>03</b><span>Last Signal<small class="chapter-status">Locked</small></span></button>
+    <div class="menu-grid">
+      <div class="hero">
+        <p class="eyebrow">Seoul · Evacuation campaign</p>
+        <h1 id="game-title" aria-label="Floodline">FLOOD<br><em>LINE.</em></h1>
+        <p class="chapter-name" id="chapter-title">The Last Tram</p>
+        <p class="blurb" id="chapter-summary">Find Min-jun aboard the last evacuation tram before it leaves the river district.</p>
+      </div>
+      <div class="setup">
+        <h2 id="chapter-heading">Select chapter</h2>
+        <div class="chapter-select" id="chapter-select" role="group" aria-labelledby="chapter-heading">
+          <button type="button" data-chapter="0" aria-pressed="true">
+            <b aria-hidden="true">01</b><span>The Last Tram</span><small class="chapter-status">Unlocked</small>
+          </button>
+          <button type="button" data-chapter="1" aria-pressed="false" disabled>
+            <b aria-hidden="true">02</b><span>Kill the Current</span><small class="chapter-status">Locked</small>
+          </button>
+          <button type="button" data-chapter="2" aria-pressed="false" disabled>
+            <b aria-hidden="true">03</b><span>Last Signal</span><small class="chapter-status">Locked</small>
+          </button>
+        </div>
+        <div class="mode-row">
+          <button id="play" class="primary" type="button">Play story</button>
+          <button id="trial" class="secondary" type="button">Time Trial</button>
+        </div>
+        <p id="best" class="best" hidden></p>
+        <p class="instructions desktop-copy">
+          <span><b>WASD</b> Move</span><span><b>Shift</b> Sprint</span>
+          <span><b>Space</b> Jump or climb</span><span><b>E</b> Interact</span><span><b>Esc</b> Pause</span>
+        </p>
+        <p class="instructions touch-copy">Use the arrows to move. Tap Interact to use controls and hold it at the rescue beacon.</p>
+        <p id="webgl-status" role="status"></p>
+        <noscript>Enable JavaScript to play Floodline.</noscript>
+      </div>
     </div>
-    <div class="mode-row">
-      <button id="play" class="primary">Play story</button>
-      <button id="trial" class="secondary">Time Trial</button>
-    </div>
-    <p id="best" class="best" hidden></p>
-    <p class="instructions desktop-copy">
-      <span><b>WASD</b> Move</span><span><b>Shift</b> Sprint</span>
-      <span><b>Space</b> Jump or climb</span><span><b>E</b> Interact</span><span><b>Esc</b> Pause</span>
-    </p>
-    <p class="instructions touch-copy">Use the direction buttons to move. Jump, climb, or interact with the action buttons.</p>
-    <p id="webgl-status" role="status"></p>
-    <noscript>Enable JavaScript to play Floodline.</noscript>
   </section>
 
   <section id="hud" aria-label="Mission" hidden>
     <div class="stats">
       <span id="sector" class="sector"></span>
-      <span class="stat-label" id="clock-label">Tram departs</span>
-      <time id="timer">2:30</time>
-      <div class="water-row"><span class="stat-label">Flood level</span><span id="water">0.3 m</span></div>
-      <div id="meter" aria-hidden="true"></div>
+      <div class="stats-grid">
+        <div class="stat">
+          <span class="stat-label" id="clock-label">Tram departs</span>
+          <time id="timer" class="stat-value">2:30</time>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Flood level</span>
+          <strong id="water" class="stat-value">0.3 m</strong>
+          <div id="meter" aria-hidden="true"></div>
+        </div>
+      </div>
       <div id="task-meter" hidden>
         <label id="task-label" for="task-progress"></label>
         <progress id="task-progress" value="0" max="1"></progress>
