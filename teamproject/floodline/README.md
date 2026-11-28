@@ -1,35 +1,36 @@
-# Floodline — The Last Tram
+# Floodline — The Evacuation Campaign
 
-Floodline is an original third-person rooftop escape for the Web Programming team project. You play Ji-won, a courier trying to reach her brother Min-jun before the last evacuation tram leaves a flooded district.
+An original third-person browser game for the Web Programming team project. You play Ji-won, a courier trying to bring her brother Min-jun to safety as a flood cuts through the city.
 
-## Play
+[Play Floodline](https://sudip09-sys.github.io/WebProgramming/teamproject/floodline/) or open `index.html` in a WebGL-capable browser.
 
-Open [Floodline](https://sudip09-sys.github.io/WebProgramming/teamproject/floodline/) or open `index.html` in a WebGL-capable browser. The game uses browser JavaScript and WebGL with all code and assets in this folder.
+## Campaign
+
+| Chapter | Objective | Story | Time Trial |
+| --- | --- | --- | --- |
+| 1. The Last Tram | Cross the market rooftops and ride the crane hoist to the last tram. | 2:30 | 1:15 |
+| 2. Kill the Current | Start both pumps, wait for the spillway to drain, and cross to the tower access door. | 2:25 | 1:20 |
+| 3. Last Signal | Climb the broadcast tower, hold the rescue signal, and board the helicopter when it lands. | 2:35 | 1:25 |
+
+**Story** unlocks chapters in order and includes a retry checkpoint in each chapter. After clearing a chapter, use **Continue** to advance or **Main menu** to select a chapter. The browser saves chapter unlocks and the best time for each chapter and mode. Times earned after a checkpoint retry are ineligible for records. **Time Trial** is available on unlocked chapters and uses one continuous run per chapter.
 
 | Control | Action |
 | --- | --- |
 | WASD or arrow keys | Move |
 | Shift | Sprint |
-| Space | Jump or climb a ledge |
-| E | Send the hoist or board the tram |
+| Space | Jump or climb |
+| E | Operate a control or board a vehicle |
+| Hold E | Transmit the rescue signal at the beacon |
 | Esc or P | Pause |
 
-Touch controls appear on touch-first devices. Use **Sound on** to mute or unmute the storm and effects.
+Touch-first devices display equivalent on-screen controls. Use **Sound on** to mute or unmute the storm and effects.
 
-## Mission
+## Source
 
-Climb onto the market roof. Take the marked jump on the left or the scaffold on the right. At the orange gantry, step onto the hoist and press **E** to cross the washout. Climb through the maintenance roofs to the station and board at the open tram door.
+- `src/campaign.js` defines chapter maps, objectives, timers, and dialogue.
+- `src/simulation.js` updates the player, water, hoist, pumps, beacon, and checkpoint state at a fixed time step.
+- `src/renderer.js` draws the original WebGL city, industrial pump deck, broadcast tower, and vehicles.
+- `src/sound.js` synthesizes ambience, footsteps, controls, and vehicle sounds with Web Audio.
+- `src/main.js` connects controls, menus, mission feedback, campaign progression, and local records.
 
-- **Story** has a 2:30 departure window and a retry checkpoint at the crane dock.
-- **Time Trial** has a 1:15 window and runs from the first roof to the tram.
-- The game stores the fastest full clear in each mode on the current browser. Using a checkpoint makes that run ineligible for a record.
-
-## Source and verification
-
-- `src/simulation.js` defines the level, fixed-step player movement, flood, hoist, and mission state.
-- `src/renderer.js` generates and renders the city, moving hoist, water, and animated characters in WebGL.
-- `src/sound.js` synthesizes storm ambience, footsteps, radio cues, and vehicle sounds with Web Audio.
-- `src/main.js` connects the input, mission HUD, pause and retry menus, and records.
-- `tests/mission.mjs` runs both routes in both modes and checks the checkpoint, returning hoist, flood, deadline, and boarding rules.
-
-Run the mission checks from this folder with `node tests/mission.mjs`. They require Node.js and use its standard library.
+Run `node tests/mission.mjs` for the original rooftop routes, then `node tests/campaign.mjs` for the pump station and tower routes. The tests use Node.js and its standard library.

@@ -91,6 +91,15 @@ function createSound() {
       case 'climb':
         rustle('bandpass',event==='climb'?740:1120,.16,.26);
         break;
+      case 'pump':
+        rustle('bandpass',230,.75,.33);
+        tone(80,.69,.14,'triangle',110);
+        break;
+      case 'signal':
+        tone(620,.35,.11,'sine',690);
+        tone(800,.44,.11,'sine',890,.32);
+        rustle('lowpass',235,2.8,.46);
+        break;
       case 'checkpoint':
         tone(490,.22,.052,'sine',525);
         tone(660,.25,.043,'sine',660,.13);

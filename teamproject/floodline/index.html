@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#15232b">
-  <meta name="description" content="Cross a rain-soaked district before the last evacuation tram leaves in this original third-person browser game.">
-  <title>Floodline — The Last Tram</title>
-  <link rel="stylesheet" href="src/style.css">
-  <script src="src/simulation.js" defer></script>
-  <script src="src/renderer.js" defer></script>
-  <script src="src/sound.js" defer></script>
-  <script src="src/main.js" defer></script>
+  <meta name="description" content="Race through a flooded district, a pump station and a broadcast tower in an original three-chapter browser game.">
+  <title>Floodline — The Evacuation Campaign</title>
+  <link rel="stylesheet" href="src/style.css?v=campaign">
+  <script src="src/campaign.js?v=campaign" defer></script>
+  <script src="src/simulation.js?v=campaign" defer></script>
+  <script src="src/renderer.js?v=campaign" defer></script>
+  <script src="src/sound.js?v=campaign" defer></script>
+  <script src="src/main.js?v=campaign" defer></script>
 </head>
 <body>
 <main id="screen" tabindex="-1" aria-label="Floodline">
@@ -28,11 +29,16 @@
   <section id="title" class="title" aria-labelledby="game-title">
     <p class="kicker">SEOUL · EVACUATION ROUTE</p>
     <h1 id="game-title">Floodline</h1>
-    <p class="chapter">The Last Tram</p>
-    <p class="blurb">Min-jun is already aboard. Cross the flooded district before the last evacuation tram pulls away.</p>
+    <p class="chapter" id="chapter-title">The Last Tram</p>
+    <p class="blurb" id="chapter-summary">Find Min-jun aboard the last evacuation tram before it leaves the river district.</p>
+    <div class="chapter-select" id="chapter-select" role="group" aria-label="Select chapter">
+      <button type="button" data-chapter="0" aria-pressed="true"><b>01</b><span>The Last Tram<small class="chapter-status">Unlocked</small></span></button>
+      <button type="button" data-chapter="1" aria-pressed="false" disabled><b>02</b><span>Kill the Current<small class="chapter-status">Locked</small></span></button>
+      <button type="button" data-chapter="2" aria-pressed="false" disabled><b>03</b><span>Last Signal<small class="chapter-status">Locked</small></span></button>
+    </div>
     <div class="mode-row">
-      <button id="play" class="primary" title="2 minutes 30 seconds with a checkpoint">Play story</button>
-      <button id="trial" class="secondary" title="75 seconds, one continuous run">Time Trial</button>
+      <button id="play" class="primary">Play story</button>
+      <button id="trial" class="secondary">Time Trial</button>
     </div>
     <p id="best" class="best" hidden></p>
     <p class="instructions desktop-copy">
@@ -47,10 +53,14 @@
   <section id="hud" aria-label="Mission" hidden>
     <div class="stats">
       <span id="sector" class="sector"></span>
-      <span class="stat-label">Tram departs</span>
+      <span class="stat-label" id="clock-label">Tram departs</span>
       <time id="timer">2:30</time>
       <div class="water-row"><span class="stat-label">Flood level</span><span id="water">0.3 m</span></div>
       <div id="meter" aria-hidden="true"></div>
+      <div id="task-meter" hidden>
+        <label id="task-label" for="task-progress"></label>
+        <progress id="task-progress" value="0" max="1"></progress>
+      </div>
     </div>
     <button id="pause" class="utility">Pause</button>
     <div id="objective" class="objective" hidden aria-hidden="true">
@@ -85,6 +95,7 @@
       <p id="score" hidden></p>
       <p id="result-detail" hidden></p>
       <div class="actions">
+        <button id="next" class="primary" hidden>Continue</button>
         <button id="resume" class="primary">Resume</button>
         <button id="retry" class="primary">Retry checkpoint</button>
         <button id="restart" class="secondary">Restart mission</button>

@@ -176,7 +176,7 @@ function createRenderer(canvas, ash) {
   };
   const solid = [];
   const block = (...args) => box(solid, ...args);
-  const { platforms, mix, clamp, TRAM, HOIST, waypoint } = Floodline;
+  const { platforms, mix, clamp, TRAM, HOIST, waypoint, chapters } = Floodline;
 
   function building(x, z, w, d, h, tone, detail = true) {
     block(x, (h-1)/2, z, w, h+1, d, tone);
@@ -230,6 +230,8 @@ function createRenderer(canvas, ash) {
       9+random()*29, '546775', false);
   }
 
+  const cityBatch = layout(solid);
+  solid.length = 0;
   const concrete = ['525c63','626d73','66696a','515b60','596971','5d6870','65787a','666c64','5a656a','596971','657075','66777b'];
   const roof = ['5b666b','6e777c','7c7e77','5b656b','555f5d','647068','6b7778','737a6a','5e6c73','69766f','6f7975','72827e'];
   for (let i=0;i<platforms.length;i++) {
@@ -408,6 +410,122 @@ function createRenderer(canvas, ash) {
   const tramBatch = layout(tram);
   const deckBatch = layout(deck);
   const worldBatch = layout(solid);
+  function makeDistrict(mission,index) {
+    const geometry = [];
+    const b = (...args) => box(geometry,...args);
+    const accent = index === 1 ? 'd28e4c' : '89d5cf';
+    const stone = index === 1 ? '68736c' : '596876';
+    const fixtures = [];
+    for (const platform of mission.platforms) {
+      const { x1,x2,z1,z2,top,id } = platform;
+      const w=x2-x1, d=z2-z1, x=(x1+x2)/2, z=(z1+z2)/2;
+      const deck = id === 'channel' || id === 'helipad';
+      const base = id === 'channel' ? -1 : index === 1 ? -.6 : 1.3;
+      b(x,(top+base)/2,z,w,top-base,d,stone);
+      b(x,top-.035,z,w+.08,.07,d+.07,deck?'737b77':'66737a');
+      b(x,top-.12,z2,w,.05,.11,accent,1);
+      for (let at=z1+.55;at<z2;at+=1.45) b(x,top+.006,at,w-.16,.018,.033,'48585f');
+      for (const side of [x1+.14,x2-.14]) {
+        if (deck) continue;
+        for (let at=z1+.85;at<z2-.6;at+=2.65) b(side,top+.39,at,.086,.78,.086,'778687');
+        b(side,top+.75,z,.065,.08,d-.8,'728988');
+      }
+      if (id==='channel') {
+        for (let at=z1+1.2;at<z2;at+=2.2) {
+          for (const side of [-2.32,2.32]) b(side,top+.07,at,.23,.12,.32,'91cec2',1);
+        }
+      }
+      if (!deck) {
+        for (let xx=x1+.82;xx<x2-.42;xx+=1.55) b(xx,top-1.10,z2+.036,.64,.53,.068,'263c44');
+      }
+    }
+
+    function consoleAt(point, color) {
+      b(point.x,point.y+.48,point.z-.22,.56,.96,.40,'445659');
+      b(point.x,point.y+.96,point.z-.20,.72,.14,.48,'7d9192');
+      b(point.x,point.y+1.04,point.z-.13,.33,.027,.23,color,1);
+      b(point.x,point.y+.07,point.z,.95,.042,.75,accent,1);
+    }
+
+    if (index === 1) {
+      for (const [i,point] of mission.switches.entries()) {
+        consoleAt(point,'eca363');
+        const direction=Math.sign(point.x);
+        const pipeX=direction*7.55;
+        b(pipeX,7.68,point.z-2.8,1.75,2.58,3.4,'46595c');
+        b(pipeX,8.95,point.z-2.8,1.89,.21,3.55,'7e8b80');
+        b(pipeX,.95,point.z-5.0,1.1,1.7,1.1,'596e6d');
+        b(pipeX,4.46,point.z-5.0,1.1,7.3,1.1,'596e6d');
+        for (let y=1.2;y<7.9;y+=.65) b(pipeX,y,point.z-5.0,1.17,.12,1.17,'8a967f');
+        b(pipeX,8.12,point.z-4.0,1.11,1.1,2.65,'627572');
+        const light = [];
+        box(light,point.x,point.y+1.065,point.z-.13,.33,.035,.23,'97f0c1',1);
+        fixtures[i] = layout(light);
+      }
+      for (const x of [-4.3,4.3]) {
+        b(x,6.8,-46.4,.18,4,.18,'697b78');
+        b(x,8.75,-46.0,.43,.14,.4,'97ddd0',1);
+      }
+      b(0,8.45,-67,6.6,.30,1.1,'87928a');
+      for (const x of [-3.2,3.2]) b(x,7.55,-67,.24,1.8,.30,'647477');
+      b(0,8.72,-66.5,2.67,.18,.16,'9aeee0',1);
+    } else {
+      for (const x of [-4.72,4.72]) {
+        b(x,15.7,-52.0,.17,6.9,.21,'74898a');
+        b(x,19.25,-52.0,.25,.25,.25,'ea8e70',1);
+        for(let y=13.6;y<18.9;y+=1.28) {
+          b(x,y,-52.0,.78,.085,.065,'7f9c9c');
+          beam(geometry,[x-.28,y,-52],[x+.28,y+.8,-52],.055,'748989');
+        }
+      }
+      for (const x of [-6.65,6.65]) {
+        for (let z=-71;z<-56.9;z+=2.55) b(x,14.15,z,.30,.10,.30,'a4ebd9',1);
+      }
+      b(-.84,14.15,-66.3,.28,.04,2.30,'d0d6b1',1);
+      b(.84,14.15,-66.3,.28,.04,2.30,'d0d6b1',1);
+      b(0,14.15,-66.3,1.90,.04,.26,'d0d6b1',1);
+      b(0,14.15,-57.6,10.2,.024,.12,'d7ded0',1);
+      b(0,14.15,-71.55,10.2,.024,.12,'d7ded0',1);
+      consoleAt(mission.beacon,'efb76d');
+      b(mission.beacon.x-.75,15.55,mission.beacon.z-.44,.07,2.9,.07,'637d83');
+      b(mission.beacon.x-.75,17.03,mission.beacon.z-.44,.19,.17,.19,'f0d17d',1);
+    }
+    return { batch:layout(geometry), fixtures };
+  }
+
+  const districts = chapters.slice(1).map((mission,i) => makeDistrict(mission,i+1));
+  const rescue = [];
+  const helicopterPart = (...args) => box(rescue,...args);
+  helicopterPart(0,1.05,0,2.70,1.50,4.05,'a59b73');
+  helicopterPart(0,1.13,2.18,2.21,1.27,.46,'a69b74');
+  helicopterPart(0,1.45,2.45,1.92,.61,.09,'456770',1);
+  helicopterPart(0,.76,2.46,.60,.13,.11,'fff3bb',1);
+  helicopterPart(0,1.36,-3.24,.42,.47,2.83,'879183');
+  helicopterPart(0,1.91,-4.60,.22,1.34,.46,'9b9b78');
+  helicopterPart(0,1.30,-4.62,1.23,.09,.38,'acaa88');
+  helicopterPart(0,2.03,-.28,1.62,.47,2.70,'929b78');
+  helicopterPart(0,2.47,-.16,.18,.57,.18,'67797b');
+  for (const side of [-1,1]) {
+    helicopterPart(side*1.39,1.28,.85,.06,.61,1.37,'557475',1);
+    helicopterPart(side*1.39,1.34,-.81,.057,.64,.92,'79988e',1);
+    helicopterPart(side*1.02,.21,.20,.15,.20,4.65,'425657');
+    helicopterPart(side*1.02,.52,-.85,.15,.59,.19,'485c5b');
+    helicopterPart(side*1.02,.52,1.02,.15,.59,.19,'485c5b');
+  }
+  const rescueBatch = layout(rescue);
+  const rotorBatch = { buffer:gl.createBuffer(), size:0 };
+
+  function rotor(seconds) {
+    const blades = [];
+    const a = seconds*27;
+    const c = Math.cos(a), s = Math.sin(a);
+    const turn = ([x,y,z]) => [x*c-z*s,y,x*s+z*c];
+    box(blades,0,2.79,-.16,8.1,.057,.24,'526a6c',0,turn);
+    box(blades,0,2.79,-.16,.24,.057,8.1,'526a6c',0,turn);
+    upload(rotorBatch.buffer,blades,gl.DYNAMIC_DRAW);
+    rotorBatch.size = blades.length/10;
+  }
+
   const figure = { buffer: gl.createBuffer(), size: 0 };
   const passenger = { buffer: gl.createBuffer(), size: 0 };
 
@@ -537,22 +655,50 @@ function createRenderer(canvas, ash) {
     const projection=perspective(w/h,portrait?1.22:1.01);
     const departing=Math.max(0,advance-.52);
     const moving=-((departing/3.48)**2)*29;
+    gl.clearColor(...([[.20,.28,.335],[.16,.255,.28],[.23,.285,.33]][run.chapter]),1);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(uniforms.view,false,view);
     gl.uniformMatrix4fv(uniforms.projection,false,projection);
     gl.uniform3fv(uniforms.eye,eye);
     gl.uniform3f(uniforms.player,p.x,p.y,p.z);
     gl.uniform1f(uniforms.time,seconds);
-    gl.uniform3f(uniforms.tramLight,moving,TRAM.y+1.25,TRAM.z-.4);
-    draw(worldBatch);
+    const mission = run.mission;
+    let boarding = null;
+    if (run.chapter === 0) {
+      gl.uniform3f(uniforms.tramLight,moving,TRAM.y+1.25,TRAM.z-.4);
+    } else {
+      const light=run.chapter===1 ? mission.gate : mission.beacon;
+      gl.uniform3f(uniforms.tramLight,light.x,light.y+1.75,light.z);
+    }
+    draw(cityBatch);
+    draw(run.chapter === 0 ? worldBatch : districts[run.chapter-1].batch);
     draw(waterBatch,0,run.water,0);
-    draw(deckBatch,0,0,run.hoist.z);
-    draw(tramBatch,moving,0,0);
-    if (p.z<-65 || run.stage==='won') draw(passenger,moving-.52,TRAM.y+.47,TRAM.z-1.28);
-    if (advance<.52) {
+    if (run.chapter === 0) {
+      draw(deckBatch,0,0,run.hoist.z);
+      draw(tramBatch,moving,0,0);
+      if (p.z<-65 || run.stage==='won') draw(passenger,moving-.52,TRAM.y+.47,TRAM.z-1.28);
+      boarding = { x:.28,y:TRAM.y+.47,z:TRAM.z-1.2 };
+    } else if (run.chapter === 1) {
+      districts[0].fixtures.forEach((fixture,i) => {
+        if (run.state.pumps & (1<<i)) draw(fixture);
+      });
+      if(p.z<-49) draw(passenger,1.7,mission.exit.y,mission.exit.z-.32);
+    } else if (run.state.signal >= mission.signalTime) {
+      const approach=clamp(run.state.approach/mission.approachTime,0,1);
+      const flight=departing*departing*.37;
+      const x=(1-approach)*7+flight*1.09;
+      const y=mission.exit.y+(1-approach)**2*14+flight;
+      const z=mission.exit.z-(1-approach)*18-flight*1.1;
+      draw(rescueBatch,x,y,z-1.65);
+      rotor(seconds);
+      draw(rotorBatch,x,y,z-1.65);
+      draw(passenger,1.86+flight,mission.exit.y+flight,mission.exit.z-1.86-flight);
+      boarding = { x:.44,y:mission.exit.y+.52,z:mission.exit.z-1.35 };
+    }
+    if (!boarding || advance<.52) {
       avatar(p,seconds);
-      const boarding=clamp(advance/.52,0,1);
-      draw(figure,mix(p.x,.28,boarding),mix(p.y,TRAM.y+.47,boarding),mix(p.z,TRAM.z-1.2,boarding));
+      const t=boarding ? clamp(advance/.52,0,1) : 0;
+      draw(figure,mix(p.x,boarding?.x??p.x,t),mix(p.y,boarding?.y??p.y,t),mix(p.z,boarding?.z??p.z,t));
     }
     rainfall(seconds,clamp(run.elapsed/run.duration,0,1));
 
@@ -563,9 +709,11 @@ function createRenderer(canvas, ash) {
     const cx=view[0]*pos[0]+view[4]*pos[1]+view[8]*pos[2]+view[12];
     const cy=view[1]*pos[0]+view[5]*pos[1]+view[9]*pos[2]+view[13];
     const cz=view[2]*pos[0]+view[6]*pos[1]+view[10]*pos[2]+view[14];
-    objective.x=clamp((.5+cx*projection[0]/(-cz*2))*100,11,89);
-    objective.y=clamp((.5-cy*projection[5]/(-cz*2))*100,16,73);
-    objective.hidden=cz>=-.1||run.stage!=='playing';
+    objective.behind=cz>=-.1;
+    objective.x=objective.behind ? (cx < -.9 ? 17 : cx > .9 ? 83 : 50)
+      : clamp((.5+cx*projection[0]/(-cz*2))*100,11,89);
+    objective.y=objective.behind ? 73 : clamp((.5-cy*projection[5]/(-cz*2))*100,16,73);
+    objective.hidden=run.stage!=='playing';
     return objective;
   }
   return { render,reset };

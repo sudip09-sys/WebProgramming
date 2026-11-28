@@ -4,7 +4,8 @@ import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 
 const source = readFileSync(new URL('../src/simulation.js', import.meta.url), 'utf8');
-const game = runInNewContext(source+'\nFloodline;');
+const campaign = readFileSync(new URL('../src/campaign.js', import.meta.url), 'utf8');
+const game = runInNewContext(campaign+'\n'+source+'\nFloodline;');
 const tick = (run, input={}) => game.update(run,input);
 const advance = (run, seconds, input={}) => {
   for(let count=0;count<Math.round(seconds/game.STEP);count++) tick(run,input);

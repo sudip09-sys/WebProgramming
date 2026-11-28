@@ -3,6 +3,7 @@ const Floodline = (() => {
   'use strict';
 
   const STEP = 1 / 120;
+  const { chapters } = FloodlineCampaign;
   const MODES = {
     story: { label: 'Story', duration: 150, checkpoint: true },
     trial: { label: 'Time Trial', duration: 75, checkpoint: false }
@@ -34,30 +35,34 @@ const Floodline = (() => {
     x > surface.x1 - margin && x < surface.x2 + margin &&
     z > surface.z1 - margin && z < surface.z2 + margin;
 
-  function createRun(mode = 'story', previous = null) {
+  function createRun(mode = 'story', previous = null, chapter = previous?.chapter ?? 0) {
     const setting = MODES[mode];
-    if (!setting) throw new Error('Unknown mode');
-    const saved = setting.checkpoint && previous?.checkpoint;
-    const start = saved ? CHECKPOINT : SPAWN;
+    const mission = chapters[chapter];
+    if (!setting || !mission) throw new Error('Unknown mission or mode');
+    const saved = setting.checkpoint && previous?.chapter === chapter && previous.checkpoint;
+    const start = saved ? (mission.checkpoint ?? CHECKPOINT) : (mission.spawn ?? SPAWN);
     const elapsed = saved ? saved.elapsed : 0;
-    const hoist = {
+    const duration = mission.duration?.[mode] ?? setting.duration;
+    const hoist = chapter === 0 ? {
       cycle: -1, z: HOIST.near, phase: 'near',
       surface: { id: 'hoist', x1: -HOIST.width/2, x2: HOIST.width/2,
         z1: HOIST.near-HOIST.depth/2, z2: HOIST.near+HOIST.depth/2, top: HOIST.y }
-    };
+    } : null;
+    const state = saved?.state ? { ...saved.state } : { pumps: 0, signal: 0, approach: 0 };
     return {
       player: { ...start, vx: 0, vy: 0, vz: 0, yaw: 0,
         grounded: true, coyote: 0.10, buffer: 0, stride: 0, lastStep: 0, mantle: null },
-      stage: 'ready', mode, duration: setting.duration, elapsed,
-      water: floodLevel(elapsed, setting.duration), hoist, surfaces: [...platforms, hoist.surface],
-      beat: saved ? 2 : 0, checkpoint: saved || null, retries: saved ? previous.retries+1 : 0,
+      stage: 'ready', mode, chapter, mission, duration, elapsed, state,
+      water: saved?.water ?? mission.water?.[0] ?? floodLevel(elapsed, duration),
+      hoist, surfaces: hoist ? [...platforms, hoist.surface] : mission.platforms,
+      beat: saved?.beat ?? 0, checkpoint: saved || null, retries: saved ? previous.retries+1 : 0,
       route: saved ? saved.route : '', radio: '', result: '', ending: 0, events: []
     };
   }
 
   function begin(run) {
     run.stage = 'playing';
-    run.radio = run.beat === 2 ? 'junction' : 'start';
+    run.radio = run.checkpoint ? (run.chapter === 1 ? 'drain' : run.chapter === 2 ? 'tower' : 'junction') : 'start';
     run.events.push('radio');
   }
 
@@ -66,6 +71,32 @@ const Floodline = (() => {
 
   function waypoint(run) {
     const p = run.player;
+    const { chapter, mission, state } = run;
+    if (chapter === 1) {
+      if (p.surface === 'pumpEntry') return { x:0, y:mission.switches[0].y+.55, z:-7, label:'Control deck' };
+      if (state.pumps !== 3) {
+        const next = mission.switches.filter((_,i) => !(state.pumps & (1<<i)))
+          .sort((a,b) => Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
+        return { ...next, y:next.y+1.26 };
+      }
+      if (run.beat < 3 && p.surface !== 'channel') return { ...mission.gate, y:mission.gate.y+.65 };
+      return p.surface === 'channel'
+        ? { x:0, y:5.35, z:-43, label:'Service stairs' } : mission.exit;
+    }
+    if (chapter === 2) {
+      if (state.signal >= mission.signalTime) return { ...mission.exit, y:mission.exit.y+1.55 };
+      if (run.beat < 4) {
+        return [
+          { x:0, y:9, z:-7, label:'Transmitter roof' },
+          { x:-2, y:10.8, z:-20, label:'Cable gap' },
+          p.surface === 'terrace'
+            ? { x:-2, y:11, z:-33, label:'Jump the gap' }
+            : { x:0, y:12.75, z:-45, label:'Broadcast deck' },
+          { x:0, y:14.6, z:-56, label:'Helipad' }
+        ][run.beat];
+      }
+      return { ...mission.beacon, y:mission.beacon.y+1.25 };
+    }
     switch (run.beat) {
       case 0:
         return { x: 0, y: 5.6, z: 1, label: 'Shop roof' };
@@ -89,7 +120,7 @@ const Floodline = (() => {
     for (const distance of [0.5, 0.85, 1.2, 1.55]) {
       const x = p.x + dx * distance;
       const z = p.z + dz * distance;
-      const surface = platforms.find(item =>
+      const surface = run.surfaces.find(item => item.id !== 'hoist' &&
         item.top > p.y + 0.38 && item.top < p.y + 2.45 && inside(item, x, z, -0.16));
       if (surface) return { x, y: surface.top, z, surface };
     }
@@ -98,6 +129,12 @@ const Floodline = (() => {
 
   function hint(run) {
     const p = run.player;
+    if (run.chapter) {
+      const task = chapterHint(run);
+      if (task) return task;
+      if (!p.mantle && findMantle(run, Math.sin(p.yaw), -Math.cos(p.yaw))) return 'climb';
+      return run.chapter === 2 && p.surface === 'terrace' && p.z < -28.55 ? 'jump' : '';
+    }
     if (nearTram(p)) return 'board';
     if (p.surface === 'hoist') {
       if (run.hoist.phase === 'near') return 'launch';
@@ -118,7 +155,7 @@ const Floodline = (() => {
 
   function moveHoist(run, dt) {
     const h = run.hoist;
-    if (h.cycle < 0) return;
+    if (!h || h.cycle < 0) return;
     const p = run.player;
     const old = h.z;
     h.cycle += dt;
@@ -155,17 +192,46 @@ const Floodline = (() => {
     else p.vz = 0;
   }
 
+  function saveCheckpoint(run) {
+    if (!MODES[run.mode].checkpoint || run.checkpoint) return;
+    run.checkpoint = {
+      elapsed: run.elapsed, route: run.route, beat: run.beat,
+      water: run.water, state: { ...run.state }
+    };
+    run.events.push('checkpoint');
+  }
+
+  function radio(run, message) {
+    run.radio = message;
+    run.events.push('radio');
+  }
+
   function checkProgress(run, id) {
+    if (run.chapter === 1) {
+      if (id === 'control' && run.beat === 0) run.beat = 1;
+      if (id === 'spillway' && run.beat === 2) {
+        run.beat = 3;
+        radio(run,'stairs');
+      }
+      return;
+    }
+    if (run.chapter === 2) {
+      const beat = { stairs:1, terrace:2, tower:3, helipad:4 }[id];
+      if (!beat || beat <= run.beat) return;
+      run.beat = beat;
+      if (id === 'terrace') radio(run,'terrace');
+      if (id === 'tower') {
+        radio(run,'tower');
+        saveCheckpoint(run);
+      }
+      return;
+    }
     if (!run.route && (id === 'west' || id === 'east')) run.route = id === 'west' ? 'Roof gap' : 'Scaffold';
     const beat = { shops: 1, junction: 2, depot: 3, station: 4 }[id];
     if (!beat || beat <= run.beat) return;
     run.beat = beat;
-    run.radio = id;
-    run.events.push('radio');
-    if (id === 'junction' && MODES[run.mode].checkpoint) {
-      run.checkpoint = { elapsed: run.elapsed, route: run.route };
-      run.events.push('checkpoint');
-    }
+    radio(run,id);
+    if (id === 'junction') saveCheckpoint(run);
   }
 
   function groundPlayer(run, surface) {
@@ -247,6 +313,78 @@ const Floodline = (() => {
     }
   }
 
+  const within = (p, spot, radius = 1.55) => p.grounded &&
+    Math.abs(p.y-spot.y) < .38 && Math.hypot(p.x-spot.x,p.z-spot.z) < radius;
+
+  function chapterHint(run) {
+    const { player:p, mission, state } = run;
+    if (run.chapter === 1) {
+      const switchIndex = mission.switches.findIndex((spot,i) => within(p,spot) && !(state.pumps & (1<<i)));
+      if (switchIndex >= 0) return 'pump';
+      if (state.pumps === 3 && within(p,mission.exit)) return 'access';
+      if (p.surface === 'control' && p.z < -21 && Math.abs(p.x) < 2.5 && run.water > mission.gate.y-.1) return 'drain';
+      return '';
+    }
+    if (state.signal < mission.signalTime && within(p,mission.beacon,1.65)) return 'signal';
+    if (state.signal >= mission.signalTime && state.approach < mission.approachTime) return 'approach';
+    if (state.approach >= mission.approachTime && within(p,mission.exit,1.85)) return 'helicopter';
+    return '';
+  }
+
+  function updateWater(run, dt) {
+    const { chapter, mission, elapsed, duration, state } = run;
+    if (!chapter) {
+      run.water = floodLevel(elapsed,duration);
+    } else if (chapter === 1 && state.pumps === 3) {
+      const goal = mission.drained + .55*elapsed/duration;
+      run.water = mix(run.water,goal,1-Math.exp(-dt*1.28));
+    } else {
+      run.water = mix(...mission.water,elapsed/duration);
+    }
+  }
+
+  function win(run) {
+    run.stage = 'won';
+    run.events.push('win');
+  }
+
+  function advanceChapter(run, input, dt) {
+    const { player:p, mission, state } = run;
+    if (run.chapter === 1) {
+      if (!input.usePressed) return;
+      const index = mission.switches.findIndex(spot => within(p,spot));
+      if (index >= 0 && !(state.pumps & (1<<index))) {
+        state.pumps |= 1<<index;
+        run.events.push('pump');
+        if (state.pumps === 3) {
+          run.beat = Math.max(2,run.beat);
+          radio(run,'drain');
+          saveCheckpoint(run);
+        } else radio(run,'pumpOne');
+      } else if (state.pumps === 3 && within(p,mission.exit)) win(run);
+      return;
+    }
+    if (state.signal < mission.signalTime) {
+      const transmitting = input.useHeld && within(p,mission.beacon,1.65);
+      const delta = transmitting ? dt : -dt*.7;
+      state.signal = clamp(state.signal+delta,0,mission.signalTime);
+      if (state.signal === mission.signalTime) {
+        radio(run,'signal');
+        run.events.push('signal');
+      }
+      return;
+    }
+    if (state.approach < mission.approachTime) {
+      state.approach = Math.min(state.approach+dt,mission.approachTime);
+      if (state.approach === mission.approachTime) {
+        radio(run,'landing');
+        run.events.push('dock');
+      }
+      return;
+    }
+    if (input.usePressed && within(p,mission.exit,1.85)) win(run);
+  }
+
   function update(run, input, dt = STEP) {
     if (run.stage === 'won') {
       run.ending = Math.min(run.ending + dt, 4);
@@ -254,27 +392,29 @@ const Floodline = (() => {
     }
     if (run.stage !== 'playing') return;
     run.elapsed += dt;
-    run.water = floodLevel(run.elapsed, run.duration);
+    updateWater(run,dt);
     moveHoist(run, dt);
     movePlayer(run, input, dt);
     const p = run.player;
 
     if (run.elapsed >= run.duration || p.y < run.water - 0.09) {
       run.stage = 'lost';
-      run.result = run.elapsed >= run.duration ? 'The tram left the station.' : 'The current swept you off the route.';
+      run.result = run.elapsed >= run.duration ? run.mission.loss : 'The current swept you off the route.';
       run.events.push('lose');
       return;
     }
+    if (run.chapter) {
+      advanceChapter(run,input,dt);
+      return;
+    }
     if (!input.usePressed) return;
-    if (nearTram(p)) {
-      run.stage = 'won';
-      run.events.push('win');
-    } else if (p.surface === 'hoist' && run.hoist.phase === 'near') {
+    if (nearTram(p)) win(run);
+    else if (p.surface === 'hoist' && run.hoist.phase === 'near') {
       run.hoist.cycle = 0;
       run.hoist.phase = 'out';
       run.events.push('hoist');
     }
   }
 
-  return { MODES, STEP, SPAWN, TRAM, HOIST, platforms, clamp, mix, createRun, begin, nearTram, waypoint, hint, update };
+  return { MODES, chapters, STEP, SPAWN, TRAM, HOIST, platforms, clamp, mix, createRun, begin, nearTram, waypoint, hint, update };
 })();

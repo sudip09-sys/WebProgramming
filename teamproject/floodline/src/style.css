@@ -90,3 +90,17 @@ kbd{display:inline-block;font:800 9px/1.4 system-ui,sans-serif;letter-spacing:.0
 .best{color:var(--accent);font-size:12px;font-variant-numeric:tabular-nums;margin:0 0 9px}
 #checkpoint{border:1px solid #69a09a;color:#c6efdd;background:#152829;padding:4px 10px;border-radius:2px;font-size:11px;font-weight:780}
 
+
+.chapter-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:500px;margin-top:18px}
+.chapter-select button{display:flex;min-height:52px;align-items:center;gap:7px;text-align:left;padding:5px 7px;background:rgba(14,24,28,.89);border:1px solid #566763;border-radius:4px;color:var(--ink,#f4eddb)}
+.chapter-select button[aria-pressed=true]{border-color:#f1bf74;background:#303123}
+.chapter-select button b{color:#ffcb82;font-size:12px;flex-shrink:0}
+.chapter-select button span{font-size:12px;line-height:1.15;font-weight:700}
+.chapter-select button small{display:block;margin-top:4px;color:#b3bfb8;font-size:10px;font-weight:500}
+.chapter-select button:disabled{cursor:default;opacity:.62}
+#task-meter{margin-top:9px;display:grid;gap:5px;font-size:10px;color:#e3ebcf}
+#task-progress{width:100%;height:5px;accent-color:#eaba77}
+@media(max-width:530px){.chapter-select{gap:5px}.chapter-select button{gap:4px}.chapter-select button span{font-size:11px}}
+@media(max-height:560px){.chapter-select{margin-top:10px}.chapter-select button{min-height:38px}.chapter-select button small{margin-top:2px}}
+
+@media(max-height:430px){.title{top:56px;bottom:14px;transform:none;overflow:auto;padding:8px 5px 10px 0}.title .chapter{margin-bottom:6px}}
