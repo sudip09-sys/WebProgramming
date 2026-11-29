@@ -9,6 +9,13 @@ Web Programming team project by Sudip, Sondor, Eric, and Abinash.
 
 Both games run in the browser. For local play, serve this repository with a local HTTP server and open `teamproject/`. Floodline can also be opened directly from `teamproject/floodline/index.html` in a WebGL-capable browser.
 
+## One-minute peer review
+
+1. [Open Memory Match at the game controls](https://sudip09-sys.github.io/WebProgramming/teamproject/#play).
+2. Choose **Warm-up** and **No-pressure practice**, then start a round. After the preview, reveal two matching cards and check that the pair count and score increase.
+3. Switch to **Two-player duel** and select **Restart round**. Reveal two different cards and watch the turn indicator pass to Player 2.
+4. On a phone, select **Expert** and restart. Check that all 24 cards fit without horizontal scrolling. With a keyboard, use Tab and Enter to start and reveal cards.
+
 ## Memory Match
 
 Choose a difficulty and mode, then select **Let's play**. Each round starts with a three-second preview. The timed clock begins after the preview and continues in background tabs. In local duel, a match keeps your turn and a mismatch passes play to the other player. Practice mode gives you time to learn the board.

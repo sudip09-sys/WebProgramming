@@ -5,7 +5,8 @@ let game,
   reveal,
   last,
   previewEnds = 0,
-  announcedResult = false;
+  announcedResult = false,
+  feedback = '';
 function advance() {
   const now = performance.now();
   if (game.phase === 'preview') {
@@ -13,6 +14,9 @@ function advance() {
       endPreview(game);
       tick(game, (now - previewEnds) / 1000);
       last = now;
+      if (game.phase === 'playing' && document.activeElement === $('board')) {
+        $('board').firstElementChild.focus();
+      }
     }
   } else {
     tick(game, (now - last) / 1000);
@@ -39,29 +43,17 @@ function render() {
     : preview
       ? 'MEMORIZE THE BOARD'
       : combo;
+  const turn = game.mode === 'duel'
+    ? 'Player ' + (game.player + 1) + '’s turn · P1: ' + game.scores[0] +
+      ' pairs / P2: ' + game.scores[1] + ' pairs.'
+    : '';
   const status = done
-    ? 'Round finished. Ready for another?'
+    ? 'Round finished.'
     : preview
-      ? 'Memorize the symbols… ' +
-        Math.max(1, Math.ceil((previewEnds - performance.now()) / 1000)) +
-        ' seconds'
-      : game.mode === 'duel'
-        ? 'Player ' +
-          (game.player + 1) +
-          '’s turn · P1: ' +
-          game.scores[0] +
-          ' pairs / P2: ' +
-          game.scores[1] +
-          ' pairs'
-        : game.phase === 'hint'
+      ? 'Memorize the symbols. Play starts in three seconds.'
+      : [turn, game.phase === 'hint'
           ? 'A quick peek. Make it count.'
-          : game.phase === 'mismatch'
-            ? 'Not this pair. Remember where they are.'
-            : game.streak > 1
-              ? 'Nice rhythm! Your next match can earn ' +
-                (100 + Math.min(game.streak, 4) * 25) +
-                ' points.'
-              : 'Pick two cards. Trust your memory.';
+          : feedback || 'Pick two cards.'].filter(Boolean).join(' ');
   if ($('status').textContent !== status) $('status').textContent = status;
   [...$('board').children].forEach((button, i) => {
     const card = game.cards[i],
@@ -85,7 +77,7 @@ function render() {
     clearInterval(clock);
     clearTimeout(reveal);
     const accuracy = Math.round((game.pairs / Math.max(1, game.moves)) * 100);
-    let title = game.phase === 'lost' ? 'So close. Go again?' : 'You made every connection.';
+    let title = game.phase === 'lost' ? 'Time’s up.' : 'You made every connection.';
     let message =
       game.phase === 'lost'
         ? game.pairs +
@@ -96,8 +88,8 @@ function render() {
     if (game.mode === 'duel') {
       title =
         game.scores[0] === game.scores[1]
-          ? 'A perfectly matched rivalry.'
-          : 'Player ' + (game.scores[0] > game.scores[1] ? 1 : 2) + ' takes the crown.';
+          ? 'Duel tied.'
+          : 'Player ' + (game.scores[0] > game.scores[1] ? 1 : 2) + ' wins the duel.';
       message = 'Final score: ' + game.scores[0] + ' – ' + game.scores[1] + ' pairs.';
     }
     $('result-icon').textContent = game.phase === 'lost' ? '↻' : '✦';
@@ -113,19 +105,36 @@ function render() {
 function choose(i) {
   advance();
   const before = game.phase;
+  const pairs = game.pairs;
+  const button = $('board').children[i];
+  const hadFocus = document.activeElement === button;
   flip(game, i);
+  if (game.pairs > pairs) {
+    feedback = 'Match! ' + game.pairs + ' of ' + game.config.pairs + ' pairs found.';
+  } else if (before === 'playing' && game.phase === 'mismatch') {
+    feedback = 'Those cards did not match.';
+  } else if (before === 'playing' && game.open.length === 1 && game.open[0] === i) {
+    feedback = 'Choose a second card.';
+  }
   if (before === 'playing' && game.phase === 'mismatch')
     reveal = setTimeout(() => {
       advance();
       settle(game);
+      feedback = 'Choose two cards.';
       render();
     }, 800);
   render();
+  if (hadFocus && button.disabled && game.phase === 'playing') {
+    const cards = [...$('board').children];
+    const nextCard = [...cards.slice(i + 1), ...cards.slice(0, i)].find((card) => !card.disabled);
+    nextCard?.focus();
+  }
 }
 function start() {
   clearInterval(clock);
   clearTimeout(reveal);
   announcedResult = false;
+  feedback = '';
   game = create($('level').value, $('mode').value);
   beginPreview(game);
   previewEnds = performance.now() + 3000;
@@ -148,6 +157,7 @@ function start() {
     render();
   }, 100);
   render();
+  $('board').focus();
 }
 $('start').addEventListener('click', start);
 $('again').addEventListener('click', start);

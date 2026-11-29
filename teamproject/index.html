@@ -16,10 +16,10 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
     />
     <link rel="stylesheet" href="../assets/optimized/game.min.css" />
-    <script type="module" src="../assets/optimized/game.min.mjs"></script>
+    <script type="module" src="game.mjs?v=20261129"></script>
     <link rel="stylesheet" href="validation.css" />
     <script src="validation.js" defer></script>
-    <link rel="stylesheet" href="portfolio-theme.css?v=member-sites" />
+    <link rel="stylesheet" href="portfolio-theme.css?v=20261129" />
     <script src="background.js?v=1" defer></script>
   </head>
   <body>
@@ -60,7 +60,7 @@
           <span>✦</span><span>✦</span><small>FIND YOUR OTHER HALF</small>
         </div>
       </section>
-      <div class="layout" id="play">
+      <div class="layout" id="play" tabindex="-1">
         <aside class="setup">
           <span class="eyebrow">01 / SET YOUR CHALLENGE</span>
           <h2>Your game.<br />Your rules.</h2>
@@ -114,7 +114,7 @@
           </div>
           <progress id="progress" value="0" max="8" aria-label="Matched pairs"></progress>
           <p id="status" role="status">Press “Let's play” to reveal your board.</p>
-          <div id="board" class="board" role="group" aria-label="Memory cards"></div>
+          <div id="board" class="board" tabindex="-1" role="group" aria-describedby="status" aria-label="Memory cards"></div>
           <section id="result" class="result" aria-live="polite" hidden>
             <div id="result-icon" aria-hidden="true">✦</div>
             <h2 id="result-title" tabindex="-1"></h2>
