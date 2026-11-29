@@ -1,12 +1,18 @@
-import { create, flip, settle, hint, tick, beginPreview, endPreview } from './engine.mjs?v=2';
+import { create, flip, settle, hint, tick, beginPreview, endPreview } from './engine.mjs?v=arcade';
+import { dailyDate, dailyRandom, saveClear, shareResult } from './arcade-data.mjs?v=1';
 const $ = (id) => document.getElementById(id);
+const requested = new URLSearchParams(location.search).get('mode');
+const daily = requested === 'daily';
 let game,
   clock,
   reveal,
   last,
   previewEnds = 0,
   announcedResult = false,
-  feedback = '';
+  feedback = '',
+  roundLevel,
+  roundDate,
+  resultText = '';
 function advance() {
   const now = performance.now();
   if (game.phase === 'preview') {
@@ -98,6 +104,17 @@ function render() {
     // Move focus once, after the result is visible, so keyboard users reach replay.
     if (!announcedResult) {
       announcedResult = true;
+      const seconds = Math.max(0, Math.floor((performance.now() - previewEnds) / 1000));
+      const round = {
+        date: roundDate, level: roundLevel, mode: game.mode, points: game.points,
+        moves: game.moves, pairs: game.pairs, total: game.config.pairs,
+        seconds: game.mode === 'timed' ? Math.min(game.config.time, seconds) : seconds,
+        duelScore: game.mode === 'duel' ? game.scores : null,
+      };
+      const saved = game.phase === 'won' && game.mode !== 'duel' ? saveClear(round) : null;
+      $('result-record').textContent = saved === true ? 'Clear recorded on this device.' :
+        saved === false ? 'Records are unavailable in this browser.' : '';
+      resultText = shareResult(round, new URL('arcade.html', location.href).href);
       $('result-title').focus();
     }
   }
@@ -135,7 +152,16 @@ function start() {
   clearTimeout(reveal);
   announcedResult = false;
   feedback = '';
-  game = create($('level').value, $('mode').value);
+  $('result-share').hidden = true;
+  $('share-status').textContent = '';
+  resultText = '';
+  roundLevel = $('level').value;
+  roundDate = daily ? dailyDate() : null;
+  game = create(roundLevel, $('mode').value, roundDate ? dailyRandom(roundDate) : Math.random);
+  if (daily) {
+    game.hints = 0;
+    $('challenge-label').textContent = 'Daily Challenge · ' + roundDate + ' UTC';
+  }
   beginPreview(game);
   previewEnds = performance.now() + 3000;
   $('board').style.setProperty('--columns', game.config.columns);
@@ -161,6 +187,30 @@ function start() {
 }
 $('start').addEventListener('click', start);
 $('again').addEventListener('click', start);
+$('share-result').addEventListener('click', async () => {
+  const text = resultText;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (resultText === text) $('share-status').textContent = 'Result copied.';
+  } catch {
+    if (resultText !== text) return;
+    $('result-share').hidden = false;
+    $('result-share').value = text;
+    $('result-share').focus();
+    $('result-share').select();
+    $('share-status').textContent = 'Copy the selected result text.';
+  }
+});
+if (daily) {
+  $('level').value = 'medium';
+  $('mode').value = 'timed';
+  $('level').disabled = $('mode').disabled = true;
+  $('challenge-label').textContent = 'Daily Challenge · ' + dailyDate() + ' UTC';
+  $('challenge-label').hidden = false;
+  $('round-note').textContent = 'The daily board is the same for everyone. You have 100 seconds and no peeks.';
+} else if (['timed', 'practice', 'duel'].includes(requested)) {
+  $('mode').value = requested;
+}
 $('hint').addEventListener('click', () => {
   advance();
   if (hint(game))

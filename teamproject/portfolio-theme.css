@@ -436,6 +436,18 @@ summary:focus-visible,
   outline-offset: 4px;
 }
 
+.header-links {
+  flex-wrap: wrap;
+}
+
+#result-share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  font: inherit;
+}
+
 @media (max-width: 550px) {
   #board {
     grid-template-columns: repeat(4, minmax(0, 1fr));

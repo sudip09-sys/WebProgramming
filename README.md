@@ -26,7 +26,7 @@ Coursework and projects arranged by week.
 
 ## Projects
 
-- [Memory Match](teamproject/index.html)
+- [Memory Match Arcade](teamproject/arcade.html)
 - [Floodline — The Evacuation Campaign](teamproject/floodline/index.html)
 - [StudyHub](week4/studyhub/index.html)
 - [JokeLab](week6/jokelab/index.html)

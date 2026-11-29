@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap"
     />
     <link rel="stylesheet" href="../assets/optimized/game.min.css" />
-    <script type="module" src="game.mjs?v=20261129.2"></script>
+    <script type="module" src="game.mjs?v=arcade"></script>
     <link rel="stylesheet" href="validation.css" />
     <script src="validation.js" defer></script>
     <link rel="stylesheet" href="portfolio-theme.css?v=20261129" />
@@ -36,6 +36,7 @@
       <a href="../index.html">← Sudip Lab</a
       ><a class="brand" href="#">✳ MEMORY<span>MATCH</span></a>
       <div class="header-links">
+        <a href="arcade.html">Arcade</a><a href="records.html">Records</a>
         <a href="../week10/portfolio/">Portfolio ↗</a><a href="README.md">How it works ↗</a
         ><button id="motion-toggle" type="button" aria-pressed="false" hidden>
           Pause background
@@ -80,7 +81,8 @@
           >
           <button id="start" class="primary">Let's play →</button
           ><button id="hint" disabled>◎ Peek at the board</button>
-          <p class="note">
+          <p id="challenge-label" hidden></p>
+          <p class="note" id="round-note">
             Start with a 3-second preview. Settings apply when you start a new round.
           </p>
           <div class="tip">
@@ -120,6 +122,11 @@
             <h2 id="result-title" tabindex="-1"></h2>
             <p id="result-copy"></p>
             <button id="again" class="primary">Play another round ↗</button>
+            <button id="share-result" type="button">Copy result</button>
+            <p id="result-record"></p>
+            <a href="records.html">View personal records</a>
+            <p id="share-status" role="status"></p>
+            <textarea id="result-share" rows="4" aria-label="Result to copy" readonly hidden></textarea>
           </section>
           <div class="arena-footer">
             <span>◆ Same symbol. Perfect pair.</span

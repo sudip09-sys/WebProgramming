@@ -9,6 +9,8 @@ Web Programming team project by Sudip, Sondor, Eric, and Abinash.
 
 Both games run in the browser. For local play, serve this repository with a local HTTP server and open `teamproject/`. Floodline can also be opened directly from `teamproject/floodline/index.html` in a WebGL-capable browser.
 
+[Open the arcade](arcade.html) for the Daily Challenge, personal records, and four-card tutorial. The daily board is shared by UTC date and uses eight pairs, a 100-second timer, and no peeks. Records are saved in the current browser. Finished rounds have a copyable result.
+
 ## One-minute peer review
 
 1. [Open Memory Match at the game controls](https://sudip09-sys.github.io/WebProgramming/teamproject/#play).
