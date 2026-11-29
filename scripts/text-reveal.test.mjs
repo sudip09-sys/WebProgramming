@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scrambleFrame } from '../assets/js/text-reveal.mjs';
+import { scrambleFrame } from '../assets/home/text-reveal.mjs';
 test('text begins as code, changes phases, then resolves exactly', () => {
   const text = 'Small tools. Big possibilities.';
   const a = scrambleFrame(text, 0, 0),
@@ -25,7 +25,7 @@ test('empty text and unicode resolve without losing characters', () => {
   assert.equal(Array.from(scrambleFrame('A 🌟 B', 0.5)).length, 5);
 });
 
-import { scrambleGlyphs } from '../assets/js/text-reveal.mjs';
+import { scrambleGlyphs } from '../assets/home/text-reveal.mjs';
 test('unsettled glyphs use the portrait palette and settled text clears every tint', () => {
   const text = 'Build 🌟 ideas';
   const cells = scrambleGlyphs(text, 0);
@@ -48,7 +48,7 @@ test('unsettled glyphs use the portrait palette and settled text clears every ti
   );
 });
 
-import { wordParts } from '../assets/js/text-reveal.mjs';
+import { wordParts } from '../assets/home/text-reveal.mjs';
 test('word overlays preserve every space and Unicode character in body copy', () => {
   for (const text of [
     '',

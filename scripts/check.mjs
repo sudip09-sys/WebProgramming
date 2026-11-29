@@ -68,7 +68,16 @@ for (const file of files) {
   for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     if (/\bsrc=/.test(m[1]) || /type=["']application\//.test(m[1])) continue;
     try {
-      new vm.Script(m[2], { filename: file });
+      if (/\btype\s*=\s*["\x27]module["\x27]/i.test(m[1])) {
+        const result = spawnSync(process.execPath, ['--input-type=module', '--check'], {
+          input: m[2],
+          encoding: 'utf8',
+        });
+        if (result.error) throw result.error;
+        if (result.status !== 0) throw new SyntaxError(result.stderr.trim());
+      } else {
+        new vm.Script(m[2], { filename: file });
+      }
       scripts++;
     } catch (e) {
       fail(file, e.message);
