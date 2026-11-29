@@ -68,10 +68,22 @@
     .exercise-group a[aria-current] { background:#39202d; color:#ffb0bc; font-weight:700; }
     .exercise-workspace { min-width:0; }
     @media(max-width:54rem) { .lab-layout { grid-template-columns:1fr; } .lab-nav { grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); } }
+      .profile-studio { display:grid; gap:1rem; min-width:0; }
+    .profile-card-shell,.profile-checks { border:1px solid var(--line); border-radius:1rem; padding:1.1rem; overflow-wrap:anywhere; }
+    .profile-card-shell { background:radial-gradient(ellipse at top right,#73274080,transparent 65%),#201720; border-top:3px solid #ff617a; }
+    .profile-card-top { display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:1rem; }
+    .profile-card-top p { margin:0; }
+    .profile-card-top span,.profile-chip-list span { border:1px solid #9e5568; padding:.2rem .55rem; border-radius:999px; font-size:.75rem; }
+    .profile-monogram { display:grid; place-items:center; width:3.5rem; aspect-ratio:1; border-radius:12px; background:#ff9cae; color:#27151b; font-size:1.6rem; font-weight:800; }
+    .profile-chip-list { display:flex; gap:.35rem; flex-wrap:wrap; }
+    .profile-checks progress { width:100%; accent-color:#ff617a; }
+    .profile-checks ul { padding:0; list-style:none; }
+    .profile-checks li { padding:.25rem 0; }
+    .profile-checks li[data-ready=true] { color:#a9f2ca; }
   </style>
   <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
   <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-  <script defer src="forms.js?v=workspace"></script>
+  <script defer src="forms.js?v=profile-studio"></script>
 </head>
 <body>
   <main>
