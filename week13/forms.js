@@ -19,7 +19,7 @@
       const { name, type, checked, value } = target;
       setValues(previous => ({ ...previous, [name]: type === 'checkbox' ? checked : value }));
     }
-    return [values, change, () => setValues(initial)];
+    return [values, change, () => setValues(initial), setValues];
   }
 
   function Field({ label, name, value, onChange, error, type = 'text', options, ...attributes }) {
@@ -55,7 +55,7 @@
     const [value, setValue] = useState('');
     return h(React.Fragment, null,
       h(Field, { label: 'Text to count', name: 'text', type: 'textarea', value, maxLength: 200,
-        disabled: value.length === 200, onChange: event => setValue(event.target.value) }),
+        onChange: event => setValue(event.target.value) }),
       h('progress', { max: 200, value: value.length, 'aria-label': 'Character limit' }),
       h(Status, null, value.length + ' / 200' + (value.length === 200 ? ' · Limit reached' : '')),
       h('button', { type: 'button', onClick: () => setValue(''), disabled: !value }, 'Clear text'));
@@ -84,8 +84,7 @@
       sent && h(Status, null, 'Thanks, ' + sent + '! Your practice message was accepted.'));
   }
 
-  function Skills() {
-    const [selected, setSelected] = useState([]);
+  function Skills({ selected, setSelected }) {
     return h(React.Fragment, null,
       h(Group, { title: 'Pick your skills', options: ['HTML', 'CSS', 'JavaScript', 'React', 'Python', 'Git'],
         selected, onSelect: item => setSelected(previous => toggle(previous, item)) }),
@@ -150,7 +149,7 @@
         h('div', null, h('dt', null, 'Newsletter'), h('dd', null, values.subscribe ? 'Subscribed' : 'Off'))));
   }
 
-  function Registration() {
+  function Registration({ onOpenProfile }) {
     const [values, change, reset] = useFields({ name: '', email: '', username: '', password: '', confirm: '', role: 'Student', subscribe: false });
     const [step, setStep] = useState(0);
     const [touched, setTouched] = useState({});
@@ -178,6 +177,8 @@
     if (done) return h('div', { className: 'registration-layout' },
       h('div', null,
         h(Status, null, 'Practice registration complete.'),
+        h('p', null, 'Open the profile editor and choose whether to use your registered name.'),
+        h('button', { type: 'button', onClick: () => onOpenProfile(values.name.trim()) }, 'Continue to profile'),
         h('button', { onClick: () => { reset(); setStep(0); setTouched({}); setDone(false); } }, 'Start again')),
       h(CampusPass, { values, complete: true }));
     return h('div', { className: 'registration-layout' },
@@ -204,8 +205,8 @@
   }
 
   const majors = ['Computer Engineering', 'Software', 'Artificial Intelligence', 'Design'];
-  function Profile() {
-    const [values, change] = useFields({ name: '', id: '', major: '', year: '', bio: '' });
+  function Profile({ registeredName, selectedSkills }) {
+    const [values, change, , setValues] = useFields({ name: '', id: '', major: '', year: '', bio: '' });
     const [photo, setPhoto] = useState(null);
     const [photoUrl, setPhotoUrl] = useState('');
     const [errors, setErrors] = useState({});
@@ -222,6 +223,12 @@
     useEffect(() => {
       if (saved) return () => URL.revokeObjectURL(saved.url);
     }, [saved]);
+    function importSkills() {
+      setSkills(previous => {
+        const existing = new Set(previous.map(skill => skill.toLowerCase()));
+        return [...previous, ...selectedSkills.filter(skill => !existing.has(skill.toLowerCase()))];
+      });
+    }
     function addSkill() {
       const skill = draftSkill.trim();
       if (skill && !skills.some(value => value.toLowerCase() === skill.toLowerCase())) {
@@ -244,6 +251,11 @@
     }
     return h('div', { className: 'profile-grid' },
       h('form', { noValidate: true, onSubmit: submit },
+        registeredName && h('div', { className: 'preview' },
+          h('h3', null, 'Campus pass'),
+          h('p', null, 'Registered as ' + registeredName),
+          h('button', { type: 'button', className: 'secondary', disabled: values.name === registeredName,
+            onClick: () => setValues(previous => ({ ...previous, name: registeredName })) }, 'Use registered name')),
         ...[['name', 'Name', {}], ['id', 'Student ID (10 digits)', { inputMode: 'numeric' }],
           ['major', 'Major', { options: [['', 'Choose a major'], ...majors.map(major => [major, major])] }],
         ].map(([name, label, extra]) => h(Field, { key: name, name, label, ...extra, value: values[name], onChange: change, error: errors[name], required: true })),
@@ -263,6 +275,9 @@
           onChange: event => setDraftSkill(event.target.value),
           onKeyDown: event => { if (event.key === 'Enter') { event.preventDefault(); addSkill(); } } }),
         h('button', { type: 'button', className: 'secondary', onClick: addSkill }, 'Add skill'),
+        h('button', { type: 'button', className: 'secondary', onClick: importSkills,
+          disabled: !selectedSkills.some(skill => !skills.some(item => item.toLowerCase() === skill.toLowerCase())) },
+          'Import checklist skills (' + selectedSkills.length + ')'),
         h('div', { className: 'tags' }, skills.map(skill => h('button', {
           key: skill, type: 'button', 'aria-label': 'Remove ' + skill, className: 'secondary',
           onClick: () => setSkills(skills.filter(item => item !== skill)),
@@ -285,6 +300,17 @@
 
   function Lab() {
     const [active, setActive] = useState(activeExercise);
+    const [selectedSkills, setSelectedSkills] = useState([]);
+    const [registeredName, setRegisteredName] = useState('');
+    function openProfile(name) {
+      setRegisteredName(name);
+      location.hash = 'profile';
+    }
+    const exerciseProps = {
+      skills: { selected: selectedSkills, setSelected: setSelectedSkills },
+      registration: { onOpenProfile: openProfile },
+      profile: { registeredName, selectedSkills },
+    };
 
     useEffect(() => {
       const sync = () => setActive(activeExercise());
@@ -301,7 +327,7 @@
               h('li', { key: id }, h('a', { href: '#' + id, 'aria-current': id === active ? 'location' : undefined }, label))))))),
       h('div', { className: 'exercise-workspace' }, tasks.map(([id, label], index) =>
         h('section', { key: id, id, hidden: id !== active, className: 'card', 'aria-labelledby': id + '-title' },
-          h('h2', { id: id + '-title' }, label), h(components[index])))));
+          h('h2', { id: id + '-title' }, label), h(components[index], exerciseProps[id])))));
   }
 
   function HomepagePicker() {
