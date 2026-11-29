@@ -20,7 +20,6 @@ for (const [name, inputs] of Object.entries({
 }
 for (const [input, output] of Object.entries({
   'assets/home/home.mjs': 'home.min.mjs',
-  'teamproject/game.mjs': 'game.min.mjs',
   'assets/js/idea-mixer.js': 'idea-mixer.min.js',
   'assets/js/spider.js': 'spider.min.js',
   'assets/js/mini-pet.js': 'mini-pet.min.js',
