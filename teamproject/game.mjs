@@ -14,9 +14,6 @@ function advance() {
       endPreview(game);
       tick(game, (now - previewEnds) / 1000);
       last = now;
-      if (game.phase === 'playing' && document.activeElement === $('board')) {
-        $('board').firstElementChild.focus();
-      }
     }
   } else {
     tick(game, (now - last) / 1000);
@@ -72,6 +69,9 @@ function render() {
         : 'Reveal card ' + (i + 1),
     );
   });
+  if (game.phase === 'playing' && document.activeElement === $('board')) {
+    $('board').firstElementChild.focus();
+  }
   $('result').hidden = !done;
   if (done) {
     clearInterval(clock);
