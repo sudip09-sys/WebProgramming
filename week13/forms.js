@@ -236,18 +236,40 @@
       }
       setDraftSkill('');
     }
+    const rules = [
+      ['name', 'Name', Boolean(values.name.trim()), 'Enter your name.'],
+      ['id', '10-digit student ID', /^\d{10}$/.test(values.id), 'Enter exactly 10 digits.'],
+      ['major', 'Major', majors.includes(values.major), 'Choose your major.'],
+      ['year', 'Year', ['1', '2', '3', '4'].includes(values.year), 'Choose your year.'],
+      ['bio', 'Bio under 200 characters', Boolean(values.bio.trim()) && values.bio.length < 200, 'Enter a bio between 1 and 199 characters.'],
+      ['photo', 'Profile photo', Boolean(photo), 'Choose an image file.'],
+    ];
+    const ready = rules.filter(rule => rule[2]).length;
+    const [showSaved, setShowSaved] = useState(false);
+    const preview = showSaved && saved ? saved : { ...values, skills, url: photoUrl };
     function submit(event) {
       event.preventDefault();
-      const next = {};
-      if (!values.name.trim()) next.name = 'Enter your name.';
-      if (!/^\d{10}$/.test(values.id)) next.id = 'Enter exactly 10 digits.';
-      if (!values.major) next.major = 'Choose your major.';
-      if (!values.year) next.year = 'Choose your year.';
-      if (!values.bio.trim() || values.bio.length >= 200) next.bio = 'Enter a bio between 1 and 199 characters.';
-      if (!photo) next.photo = 'Choose an image file.';
+      const next = Object.fromEntries(rules.filter(rule => !rule[2]).map(([key, , , message]) => [key, message]));
       setErrors(next);
-      if (Object.keys(next).length) return;
+      if (Object.keys(next).length) {
+        const form = event.currentTarget;
+        requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus());
+        return;
+      }
       setSaved({ ...values, skills: [...skills], url: URL.createObjectURL(photo) });
+      setShowSaved(true);
+    }
+    function downloadCard() {
+      const escape = value => String(value).replace(/[&<>]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character]);
+      const lines = [saved.name, saved.major + ' · Year ' + saved.year, saved.bio, saved.skills.join(' · ')]
+        .flatMap(line => line.match(/.{1,47}/gu) || []);
+      const height = 110 + lines.length * 27;
+      const labels = lines.map((line, index) => '<text x="32" y="' + (88 + index * 27) + '">' + escape(line) + '</text>').join('');
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="660" height="' + height + '" viewBox="0 0 660 ' + height + '"><rect width="660" height="' + height + '" rx="24" fill="#171219"/><rect x="32" y="28" width="44" height="4" fill="#ff617a"/><text x="88" y="36" fill="#ff9cae" font-family="sans-serif" font-size="14">SUDIP LAB · STUDENT PROFILE</text><g fill="#ffffff" font-family="sans-serif" font-size="19">' + labels + '</g></svg>';
+      const link = document.createElement('a');
+      link.download = 'week13-student-profile.svg';
+      link.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      link.click();
     }
     return h('div', { className: 'profile-grid' },
       h('form', { noValidate: true, onSubmit: submit },
@@ -283,13 +305,30 @@
           onClick: () => setSkills(skills.filter(item => item !== skill)),
         }, skill + ' ×'))),
         h('button', null, 'Save profile')),
-      h('aside', { className: 'preview', 'aria-live': 'polite' }, h('h3', null, 'Profile Preview'),
-        saved ? h(React.Fragment, null,
-          h('img', { className: 'avatar', src: saved.url, alt: 'Photo for ' + saved.name }),
-          h('h4', null, saved.name), h('p', null, 'ID ' + saved.id + ' · Year ' + saved.year),
-          h('p', null, saved.major), h('p', { className: 'bio' }, saved.bio),
-          saved.skills.length > 0 && h('p', null, saved.skills.join(' · '))) :
-          h('p', null, 'Save a valid profile to see it here.')));
+      h('aside', { className: 'profile-studio', 'aria-label': 'Profile Preview' },
+        h('div', { className: 'profile-card-shell' },
+          h('div', { className: 'profile-card-top' },
+            h('p', { className: 'week' }, 'STUDENT PROFILE'),
+            h('span', null, showSaved && saved ? 'Saved' : 'Live draft')),
+          preview.url ? h('img', { className: 'avatar', src: preview.url, alt: 'Profile photo' }) :
+            h('div', { className: 'profile-monogram', 'aria-hidden': true }, Array.from(preview.name.trim())[0]?.toUpperCase() || '—'),
+          h('h3', null, preview.name || 'Your name'),
+          h('p', null, [preview.major, preview.year && 'Year ' + preview.year].filter(Boolean).join(' · ') || 'Major and year'),
+          preview.id && h('p', null, 'ID ' + preview.id),
+          h('p', { className: 'bio' }, preview.bio || 'Your bio appears here as you type.'),
+          h('div', { className: 'profile-chip-list' }, preview.skills.map(skill => h('span', { key: skill }, skill)))),
+        saved && h('div', { className: 'actions' },
+          h('button', { type: 'button', className: 'secondary', onClick: () => setShowSaved(previous => !previous) },
+            showSaved ? 'View live draft' : 'View saved card'),
+          h('button', { type: 'button', onClick: downloadCard }, 'Download saved card'),
+          h('small', null, 'The download leaves out your student ID and photo.')),
+        h('div', { className: 'profile-checks' },
+          h('h3', null, 'Ready to save?'),
+          h(Status, null, ready + ' of ' + rules.length + ' requirements met'),
+          h('progress', { max: rules.length, value: ready, 'aria-label': 'Profile requirements met' }),
+          h('ul', null, rules.map(([key, label, valid]) =>
+            h('li', { key, 'data-ready': valid }, (valid ? '✓ ' : '○ ') + label))))));
+
   }
 
   const components = [Counter, Contact, Skills, Feedback, Registration, Profile];
