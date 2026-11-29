@@ -80,18 +80,24 @@
     .profile-checks ul { padding:0; list-style:none; }
     .profile-checks li { padding:.25rem 0; }
     .profile-checks li[data-ready=true] { color:#a9f2ca; }
+      .checkin-hero { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); align-items:center; gap:clamp(1rem,4vw,3rem); margin:1.35rem 0; padding:clamp(1.1rem,4vw,3rem); overflow:hidden; border:1px solid var(--line); border-radius:1.25rem; background:radial-gradient(ellipse at 12% 90%,#78273f90,transparent 65%),#1b141d; }
+    .checkin-hero h1 { font-size:clamp(2.75rem,8vw,6.5rem); letter-spacing:-.075em; line-height:.95; margin:.4em 0 .2em; }
+    .checkin-hero h1 span { display:block; color:#ff9cae; }
+    .checkin-status { padding:1.1rem; min-width:0; border:1px solid #ac6c8055; border-radius:1rem; background:#100d14; }
+    .checkin-status li { display:flex; gap:1rem; justify-content:space-between; padding:.55rem 0; border-bottom:1px solid var(--line); }
+    .checkin-status ol { list-style:none; padding:0; margin:0; }
+    .checkin-status strong[data-done="true"] { color:#a9f2ca; }
+    .studio-note { border-left:3px solid #ff9cae; padding:.55rem .8rem; background:#39202d; }
+    @media(max-width:45rem) { .checkin-hero { grid-template-columns:1fr; } }
   </style>
   <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
   <script defer crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-  <script defer src="forms.js?v=profile-studio"></script>
+  <script defer src="forms.js?v=campus-checkin"></script>
 </head>
 <body>
   <main>
     <header>
       <a href="../">← Coursework homepage</a>
-      <p class="week">Week 13 Monday</p>
-      <h1>React Forms Lab</h1>
-      <p>Try six exercises in controlled inputs, validation, and multi-step forms. The forms run locally in your browser.</p>
     </header>
     <div id="week13-lab"></div>
     <noscript>Enable JavaScript to use the React exercises.</noscript>
