@@ -149,10 +149,12 @@
         h('div', null, h('dt', null, 'Newsletter'), h('dd', null, values.subscribe ? 'Subscribed' : 'Off'))));
   }
 
-  function Registration({ onOpenProfile }) {
-    const [values, change, reset] = useFields({ name: '', email: '', username: '', password: '', confirm: '', role: 'Student', subscribe: false });
+  function Registration({ onOpenProfile, demo }) {
+    const [values, change, reset] = useFields(demo
+      ? { name: 'Mina Park', email: 'mina@example.com', username: 'minapark', password: 'Practice123', confirm: 'Practice12', role: 'Student', subscribe: true }
+      : { name: '', email: '', username: '', password: '', confirm: '', role: 'Student', subscribe: false });
     const [step, setStep] = useState(0);
-    const [touched, setTouched] = useState({});
+    const [touched, setTouched] = useState(demo ? { confirm: true } : {});
     const [done, setDone] = useState(false);
     const errors = {
       name: values.name.trim().length < 2 ? 'Enter at least 2 characters.' : '',
@@ -183,6 +185,9 @@
       h(CampusPass, { values, complete: true }));
     return h('div', { className: 'registration-layout' },
       h('form', { noValidate: true, onSubmit: submit },
+      demo && h('p', { className: 'studio-note' }, step === 1
+        ? 'Demo check: confirm the practice password by entering Practice123.'
+        : 'Sample data is prefilled. Step 2 contains a validation error to fix.'),
       h('ol', { className: 'registration-stages', 'aria-label': 'Registration steps' },
         registrationStages.map((label, index) => h('li', {
           key: label, 'aria-current': step === index ? 'step' : undefined,
@@ -205,8 +210,10 @@
   }
 
   const majors = ['Computer Engineering', 'Software', 'Artificial Intelligence', 'Design'];
-  function Profile({ registeredName, selectedSkills }) {
-    const [values, change, , setValues] = useFields({ name: '', id: '', major: '', year: '', bio: '' });
+  function Profile({ registeredName, selectedSkills, demo, onSaved }) {
+    const [values, change, , setValues] = useFields(demo
+      ? { name: '', id: '202600123', major: 'Computer Engineering', year: '1', bio: 'I build small React projects and enjoy editing videos.' }
+      : { name: '', id: '', major: '', year: '', bio: '' });
     const [photo, setPhoto] = useState(null);
     const [photoUrl, setPhotoUrl] = useState('');
     const [errors, setErrors] = useState({});
@@ -258,6 +265,7 @@
       }
       setSaved({ ...values, skills: [...skills], url: URL.createObjectURL(photo) });
       setShowSaved(true);
+      onSaved();
     }
     function downloadCard() {
       const escape = value => String(value).replace(/[&<>]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[character]);
@@ -273,6 +281,7 @@
     }
     return h('div', { className: 'profile-grid' },
       h('form', { noValidate: true, onSubmit: submit },
+        demo && h('p', { className: 'studio-note' }, 'Demo check: the sample ID has 9 digits. Use 2026001234, then add a practice photo.'),
         registeredName && h('div', { className: 'preview' },
           h('h3', null, 'Campus pass'),
           h('p', null, 'Registered as ' + registeredName),
@@ -341,23 +350,58 @@
     const [active, setActive] = useState(activeExercise);
     const [selectedSkills, setSelectedSkills] = useState([]);
     const [registeredName, setRegisteredName] = useState('');
+    const [demoRun, setDemoRun] = useState(0);
+    const [demoMode, setDemoMode] = useState(false);
+    const [profileSaved, setProfileSaved] = useState(false);
+    function openExercise(id) {
+      setActive(id);
+      location.hash = id;
+      requestAnimationFrame(() => document.getElementById(id + '-title')?.focus());
+    }
+    function startDemo() {
+      setDemoMode(true);
+      setDemoRun(previous => previous + 1);
+      setRegisteredName('');
+      setProfileSaved(false);
+      setSelectedSkills(['React', 'Git']);
+      openExercise('registration');
+    }
     function openProfile(name) {
       setRegisteredName(name);
-      location.hash = 'profile';
+      openExercise('profile');
     }
     const exerciseProps = {
       skills: { selected: selectedSkills, setSelected: setSelectedSkills },
-      registration: { onOpenProfile: openProfile },
-      profile: { registeredName, selectedSkills },
+      registration: { onOpenProfile: openProfile, demo: demoMode },
+      profile: { registeredName, selectedSkills, demo: demoMode, onSaved: () => setProfileSaved(true) },
     };
-
     useEffect(() => {
       const sync = () => setActive(activeExercise());
       window.addEventListener('hashchange', sync);
       return () => window.removeEventListener('hashchange', sync);
     }, []);
 
-    return h('div', { className: 'lab-layout' },
+    return h(React.Fragment, null,
+      h('section', { className: 'checkin-hero', 'aria-labelledby': 'checkin-title' },
+        h('div', null,
+          h('p', { className: 'week' }, 'WEEK 13 / REACT FORMS'),
+          h('h1', { id: 'checkin-title' }, 'Campus ', h('span', null, 'Check-in')),
+          h('p', null, 'Register, issue a campus pass, and build a student profile.'),
+          h('div', { className: 'actions' },
+            h('button', { type: 'button', onClick: startDemo,
+              title: 'Starts a fresh registration and profile draft' }, demoMode ? 'Restart demo' : 'Try with demo data'),
+            demoMode && h('button', { type: 'button', className: 'secondary', onClick: () => {
+              setDemoMode(false); setDemoRun(previous => previous + 1); setRegisteredName('');
+              setProfileSaved(false); setSelectedSkills([]); openExercise('registration');
+            } }, 'Exit demo'),
+            h('button', { type: 'button', className: 'secondary', onClick: () => openExercise('registration') }, 'Open registration'))),
+        h('div', { className: 'checkin-status' },
+          h('h2', null, 'Check-in status'),
+          h('ol', null,
+            h('li', null, 'Registration handoff', h('strong', { 'data-done': !!registeredName }, registeredName ? 'Ready' : 'Pending')),
+            h('li', null, 'Skills available', h('strong', { 'data-done': selectedSkills.length > 0 }, String(selectedSkills.length))),
+            h('li', null, 'Profile snapshot', h('strong', { 'data-done': profileSaved }, profileSaved ? 'Saved' : 'Pending'))))),
+      h('div', { className: 'lab-layout' },
       h('nav', { className: 'lab-nav', 'aria-label': 'Exercises' },
         [['Practice', tasks.slice(0, 3)], ['Challenges', tasks.slice(3, 5)], ['Homework', tasks.slice(5)]]
           .map(([title, exercises]) => h('div', { className: 'exercise-group', key: title },
@@ -366,7 +410,8 @@
               h('li', { key: id }, h('a', { href: '#' + id, 'aria-current': id === active ? 'location' : undefined }, label))))))),
       h('div', { className: 'exercise-workspace' }, tasks.map(([id, label], index) =>
         h('section', { key: id, id, hidden: id !== active, className: 'card', 'aria-labelledby': id + '-title' },
-          h('h2', { id: id + '-title' }, label), h(components[index], exerciseProps[id])))));
+          h('h2', { id: id + '-title', tabIndex: -1 }, label),
+          h(components[index], { ...exerciseProps[id], key: id === 'profile' || id === 'registration' ? demoRun : id }))))));
   }
 
   function HomepagePicker() {
