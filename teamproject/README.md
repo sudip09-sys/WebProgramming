@@ -32,6 +32,12 @@ A match earns 100 points plus 25 for each consecutive previous match, capped at 
 
 The rules live in `engine.mjs`, and `game.mjs` handles the controls, timers, and card rendering. `index.html` defines the board and scoreboard. `portfolio-theme.css` defines the shared black-and-red visual style. Two matching cards update the score immediately. A mismatch temporarily locks the board until `settle()` hides the cards. Restart clears the previous timers before starting a round.
 
+## Online rooms and backend
+
+[Online Rooms](rooms.html) is the two-device Memory Match duel. The Node.js API creates rooms, authorizes each seat, validates flips and turns, and writes completed matches to SQLite. Players share an invite code, and each browser displays the same server-owned board.
+
+See [backend source and setup](backend/README.md) for the database schema, API routes, and a two-browser demo. The online player page needs the Node.js server. From the repository root, start it with `node teamproject/backend/server.mjs` and open [the local room page](http://127.0.0.1:4174/teamproject/rooms.html).
+
 ## Floodline
 
 Cross the rooftops to the evacuation tram, drain the pump station, and signal a rescue helicopter from the broadcast tower. Play Story to unlock the chapters in order. Replay an unlocked chapter in Time Trial to improve its record. Chapter unlocks and records are saved in the current browser.
@@ -44,6 +50,7 @@ From the repository root, run:
 
 ```sh
 node --test teamproject/engine.test.mjs
+node --test teamproject/backend/server.test.mjs
 node teamproject/floodline/tests/mission.mjs
 node teamproject/floodline/tests/campaign.mjs
 ```
