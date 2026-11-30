@@ -24,7 +24,12 @@ npm run convex:typecheck
 npm run test:convex
 ```
 
-For a live game, deploy the functions to a Convex cloud project and set the public deployment URL in [`../online-config.mjs`](../online-config.mjs). The entry page is [`../online.html`](../online.html). Keep deployment keys out of the repository and browser.
+### Publish Live Duel
+
+1. In your [Convex dashboard](https://dashboard.convex.dev/), select the production deployment for Memory Match. Generate a deploy key under **Settings → Deploy Keys**.
+2. Store the key in the GitHub repository's **Settings → Secrets and variables → Actions** as the repository secret `CONVEX_DEPLOY_KEY`.
+3. In GitHub Actions, run **Deploy Memory Match Live Duel** from `main`. The workflow tests the backend, deploys it, and confirms that the public results query responds.
+4. Use the public Convex URL from the workflow summary in [`../online-config.mjs`](../online-config.mjs). GitHub Pages serves [`../online.html`](../online.html). Only the public URL belongs in the browser configuration.
 
 ## Run the demo
 

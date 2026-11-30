@@ -1,0 +1,51 @@
+name: Deploy Memory Match Live Duel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: convex-live-duel-production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: teamproject/backend/package-lock.json
+      - name: Install and test
+        working-directory: teamproject/backend
+        run: |
+          npm ci
+          npm run convex:typecheck
+          npm run test:convex
+      - name: Deploy to Convex
+        id: convex
+        working-directory: teamproject/backend
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "::error::Add the Convex production key to the CONVEX_DEPLOY_KEY repository secret."
+            exit 1
+          fi
+          npm run convex:deploy -- --typecheck enable --cmd-url-env-var-name LIVE_DUEL_URL --cmd 'node -e "require(\"node:fs\").writeFileSync(process.env.RUNNER_TEMP + \"/live-duel-url\", process.env.LIVE_DUEL_URL)"'
+      - name: Check the public API
+        working-directory: teamproject/backend
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { ConvexHttpClient } from 'convex/browser';
+          import { makeFunctionReference } from 'convex/server';
+          const url = readFileSync(process.env.RUNNER_TEMP + '/live-duel-url', 'utf8');
+          if (!/^https:\/\/[a-z0-9-]+\.convex\.cloud$/.test(url)) throw new Error('Invalid Convex URL');
+          const matches = await new ConvexHttpClient(url).query(makeFunctionReference('rooms:latestMatches'), {});
+          if (!Array.isArray(matches)) throw new Error('The results query returned an unexpected response');
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, 'Convex deployment: ' + url + '\n');
+          JS
