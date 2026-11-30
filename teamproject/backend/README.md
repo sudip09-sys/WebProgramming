@@ -2,6 +2,30 @@
 
 Team 14’s online duel runs on one Node.js server with a SQLite database. Two browsers share a room, and the server uses the same matching rules as the original local duel.
 
+## Live Duel with Convex
+
+The Live Duel page uses Convex to synchronize two browsers in the same room. Each seat has a random session token, and the server stores its SHA-256 hash. A query sends each player only the cards they can see. Mutations check the turn and board version before changing a card.
+
+When two cards do not match, a scheduled mutation turns them face down and passes the turn. When the match ends, the final board and result are saved in the same transaction. The match feed updates as players join, match pairs, and hand off turns. Both players can request a rematch to start another round with the same room code.
+
+| Source | Responsibility |
+| --- | --- |
+| [`convex/schema.ts`](convex/schema.ts) | Rooms and completed matches, indexed by room code and completion time |
+| [`convex/rooms.ts`](convex/rooms.ts) | Room sessions, move validation, turn scheduling, results and rematches |
+| [`convex/values.ts`](convex/values.ts) | Shared validators for state and public responses |
+| [`../online.mjs`](../online.mjs) | Live subscriptions, invite links and board rendering |
+| [`convex.test.ts`](convex.test.ts) | Two-player test covering a full round and rematch |
+
+From `teamproject/backend`, install dependencies and run the checks:
+
+```text
+npm ci
+npm run convex:typecheck
+npm run test:convex
+```
+
+For a live game, deploy the functions to a Convex cloud project and set the public deployment URL in [`../online-config.mjs`](../online-config.mjs). The entry page is [`../online.html`](../online.html). Keep deployment keys out of the repository and browser.
+
 ## Run the demo
 
 Install Node.js 24 or newer, open a terminal in the repository, and run:

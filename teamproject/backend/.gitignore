@@ -2,3 +2,7 @@
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+.env.local
+.env.*.local
+.convex/
+node_modules/
