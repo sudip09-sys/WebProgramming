@@ -34,9 +34,9 @@ The rules live in `engine.mjs`, and `game.mjs` handles the controls, timers, and
 
 ## Online rooms and backend
 
-[Online Rooms](rooms.html) is the two-device Memory Match duel. The Node.js API creates rooms, authorizes each seat, validates flips and turns, and writes completed matches to SQLite. Players share an invite code, and each browser displays the same server-owned board.
+[Play Live Duel](https://sudip09-sys.github.io/WebProgramming/teamproject/online.html) on two devices. Create a room, copy its invite link, and send it to the second player. Both players see card flips and turn changes as they happen. After the final pair, either player can request a rematch.
 
-See [backend source and setup](backend/README.md) for the database schema, API routes, and a two-browser demo. The online player page needs the Node.js server. From the repository root, start it with `node teamproject/backend/server.mjs` and open [the local room page](http://127.0.0.1:4174/teamproject/rooms.html).
+Convex checks each move, schedules turn changes, and saves the result. The [backend README](backend/README.md) describes the shared room data and includes instructions for running the standalone Node.js and SQLite demo.
 
 ## Floodline
 

@@ -7,7 +7,13 @@
   <title>Online Rooms | Memory Match</title>
   <link rel="stylesheet" href="arcade.css">
   <link rel="stylesheet" href="rooms.css">
-  <script type="module" src="rooms.mjs"></script>
+  <script type="module">
+    if (location.hostname.endsWith('.github.io') && !document.documentElement.dataset.apiOrigin) {
+      location.replace(new URL('online.html' + location.search + location.hash, location.href));
+    } else {
+      await import('./rooms.mjs');
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

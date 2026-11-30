@@ -1,6 +1,6 @@
 # Memory Match Online Backend
 
-Team 14’s online duel runs on one Node.js server with a SQLite database. Two browsers share a room, and the server uses the same matching rules as the original local duel.
+[Play Team 14’s Live Duel](https://sudip09-sys.github.io/WebProgramming/teamproject/online.html) from two devices. The public arcade connects to Convex. A standalone Node.js and SQLite version is also available for local development.
 
 ## Live Duel with Convex
 
@@ -28,10 +28,10 @@ npm run test:convex
 
 1. In your [Convex dashboard](https://dashboard.convex.dev/), select the production deployment for Memory Match. Generate a deploy key under **Settings → Deploy Keys**.
 2. Store the key in the GitHub repository's **Settings → Secrets and variables → Actions** as the repository secret `CONVEX_DEPLOY_KEY`.
-3. In GitHub Actions, run **Deploy Memory Match Live Duel** from `main`. The workflow tests the backend, deploys it, and confirms that the public results query responds.
+3. Changes to the Convex backend on `main` trigger **Deploy Memory Match Live Duel**. To deploy manually, run the workflow from GitHub Actions. It type-checks and tests the backend, deploys it, and checks the public results query.
 4. Use the public Convex URL from the workflow summary in [`../online-config.mjs`](../online-config.mjs). GitHub Pages serves [`../online.html`](../online.html). Only the public URL belongs in the browser configuration.
 
-## Run the demo
+## Run the local SQLite demo
 
 Install Node.js 24 or newer, open a terminal in the repository, and run:
 
@@ -44,7 +44,7 @@ node teamproject/backend/server.mjs
 3. Flip two cards. Show how both browsers see the same move. A match keeps the turn and a mismatch passes it to the opponent.
 4. Complete the board and refresh **Recent matches**. Restart the server to demonstrate that the result remains in SQLite.
 
-Use the server’s room URL for the demo. The GitHub Pages project is a static site and needs a running server for online play. The rest of the arcade can still be played locally in the browser.
+Use the local server’s room URL to exercise the SQLite API. GitHub Pages routes room links to Live Duel on Convex.
 
 ## Code and database
 
