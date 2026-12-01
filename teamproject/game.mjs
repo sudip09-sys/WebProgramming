@@ -1,8 +1,8 @@
 import { create, flip, settle, hint, tick, beginPreview, endPreview } from './engine.mjs?v=arcade';
 import { dailyDate, dailyRandom, saveClear, shareResult } from './arcade-data.mjs?v=1';
 const $ = (id) => document.getElementById(id);
-const requested = new URLSearchParams(location.search).get('mode');
-const daily = requested === 'daily';
+let mode = 'timed';
+let daily = false;
 let game,
   clock,
   reveal,
@@ -114,7 +114,7 @@ function render() {
       const saved = game.phase === 'won' && game.mode !== 'duel' ? saveClear(round) : null;
       $('result-record').textContent = saved === true ? 'Clear recorded on this device.' :
         saved === false ? 'Records are unavailable in this browser.' : '';
-      resultText = shareResult(round, new URL('arcade.html', location.href).href);
+      resultText = shareResult(round, new URL('index.html#play', location.href).href);
       $('result-title').focus();
     }
   }
@@ -155,9 +155,11 @@ function start() {
   $('result-share').hidden = true;
   $('share-status').textContent = '';
   resultText = '';
+  $('local-setup').hidden = true;
+  $('local-round').hidden = false;
   roundLevel = $('level').value;
   roundDate = daily ? dailyDate() : null;
-  game = create(roundLevel, $('mode').value, roundDate ? dailyRandom(roundDate) : Math.random);
+  game = create(roundLevel, mode, roundDate ? dailyRandom(roundDate) : Math.random);
   if (daily) {
     game.hints = 0;
     $('challenge-label').textContent = 'Daily Challenge · ' + roundDate + ' UTC';
@@ -176,7 +178,6 @@ function start() {
       return button;
     }),
   );
-  $('start').textContent = 'Restart round ↻';
   last = performance.now();
   clock = setInterval(() => {
     advance();
@@ -201,16 +202,39 @@ $('share-result').addEventListener('click', async () => {
     $('share-status').textContent = 'Copy the selected result text.';
   }
 });
-if (daily) {
-  $('level').value = 'medium';
-  $('mode').value = 'timed';
-  $('level').disabled = $('mode').disabled = true;
-  $('challenge-label').textContent = 'Daily Challenge · ' + dailyDate() + ' UTC';
-  $('challenge-label').hidden = false;
-  $('round-note').textContent = 'The daily board is the same for everyone. You have 100 seconds and no peeks.';
-} else if (['timed', 'practice', 'duel'].includes(requested)) {
-  $('mode').value = requested;
+export function stopRound() {
+  clearInterval(clock);
+  clearTimeout(reveal);
+  game = null;
+  $('local-round').hidden = true;
+  $('board').replaceChildren();
 }
+
+const titles = { timed: 'Timed', practice: 'Practice', duel: 'Local duel', daily: 'Daily challenge' };
+const instructions = {
+  timed: 'Memorize the three-second preview, then clear the board before time runs out.',
+  practice: 'Memorize the preview, then take as long as you need to find each pair.',
+  duel: 'Share one device. A match keeps your turn. A miss passes the board to the other player.',
+  daily: 'Find eight pairs in 100 seconds. Everyone plays the same board today, with no peeks.',
+};
+
+export function setupRound(choice) {
+  stopRound();
+  daily = choice === 'daily';
+  mode = daily ? 'timed' : choice;
+  $('local-title').textContent = titles[choice];
+  $('local-setup').hidden = false;
+  $('level').disabled = daily;
+  if (daily) $('level').value = 'medium';
+  $('challenge-label').hidden = !daily;
+  $('challenge-label').textContent = daily ? dailyDate() + ' UTC' : '';
+  $('round-note').textContent = instructions[choice];
+}
+
+$('edit-setup').addEventListener('click', () => {
+  setupRound(daily ? 'daily' : mode);
+  $('start').focus();
+});
 $('hint').addEventListener('click', () => {
   advance();
   if (hint(game))
@@ -227,11 +251,3 @@ document.addEventListener('visibilitychange', () => {
     render();
   }
 });
-// A static deck gives the opening screen a clear visual target without starting the timer.
-for (let i = 0; i < 16; i++) {
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.setAttribute('aria-hidden', 'true');
-  card.innerHTML = '<span class="card-inner"><span class="back">✳</span></span>';
-  $('board').append(card);
-}

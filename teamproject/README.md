@@ -4,23 +4,16 @@ Web Programming team project by Sudip, Sondor, Eric, and Abinash.
 
 | Game | Description | Play |
 | --- | --- | --- |
-| [Memory Match](index.html) | Match cards in timed, practice, or local two-player duel mode. | [Open Memory Match](https://sudip09-sys.github.io/WebProgramming/teamproject/) |
+| [Memory Match](index.html) | Play timed, practice, daily, local duel, or online duel from one mode menu. | [Open Memory Match](https://sudip09-sys.github.io/WebProgramming/teamproject/) |
 | [Floodline](floodline/README.md) | A three-chapter 3D rescue campaign with checkpoints and Time Trial. | [Open Floodline](https://sudip09-sys.github.io/WebProgramming/teamproject/floodline/) |
 
 Both games run in the browser. For local play, serve this repository with a local HTTP server and open `teamproject/`. Floodline can also be opened directly from `teamproject/floodline/index.html` in a WebGL-capable browser.
 
-[Open the arcade](arcade.html) for the Daily Challenge, personal records, and four-card tutorial. The daily board is shared by UTC date and uses eight pairs, a 100-second timer, and no peeks. Records are saved in the current browser. Finished rounds have a copyable result.
-
-## One-minute peer review
-
-1. [Open Memory Match at the game controls](https://sudip09-sys.github.io/WebProgramming/teamproject/#play).
-2. Choose **Warm-up** and **No-pressure practice**, then start a round. After the preview, reveal two matching cards and check that the pair count and score increase.
-3. Switch to **Two-player duel** and select **Restart round**. Reveal two different cards and watch the turn indicator pass to Player 2.
-4. On a phone, select **Expert** and restart. Check that all 24 cards fit without horizontal scrolling. With a keyboard, use Tab and Enter to start and reveal cards.
+The main game includes the [Daily Challenge](index.html#daily) and [personal records](index.html#scores). The [four-card tutorial](guide.html) teaches matching. The daily board is shared by UTC date and uses eight pairs, a 100-second timer, and no peeks. Records are saved in the current browser. Finished rounds have a copyable result.
 
 ## Memory Match
 
-Choose a difficulty and mode, then select **Let's play**. Each round starts with a three-second preview. The timed clock begins after the preview and continues in background tabs. In local duel, a match keeps your turn and a mismatch passes play to the other player. Practice mode gives you time to learn the board.
+From the [title screen](https://sudip09-sys.github.io/WebProgramming/teamproject/index.html), select **Play Memory Match**. For a solo or local duel, pick a mode, choose a difficulty, then select **Start round**. Each solo or local round starts with a three-second preview. The timed clock begins after the preview and continues in background tabs. In local duel, a match keeps your turn and a mismatch passes play to the other player. Practice mode gives you time to learn the board.
 
 | Difficulty | Pairs | Time | Hints |
 | --- | ---: | ---: | ---: |
@@ -30,11 +23,11 @@ Choose a difficulty and mode, then select **Let's play**. Each round starts with
 
 A match earns 100 points plus 25 for each consecutive previous match, capped at 200. A mismatch resets the streak. Peek reveals the cards for one second and deducts up to 50 points.
 
-The rules live in `engine.mjs`, and `game.mjs` handles the controls, timers, and card rendering. `index.html` defines the board and scoreboard. `portfolio-theme.css` defines the shared black-and-red visual style. Two matching cards update the score immediately. A mismatch temporarily locks the board until `settle()` hides the cards. Restart clears the previous timers before starting a round.
+The screen flow and deep links live in `play.mjs`. The rules live in `engine.mjs`, and `game.mjs` handles the controls, timers, and card rendering. `index.html` defines the board and scoreboard. `portfolio-theme.css` defines the shared black-and-red visual style. Two matching cards update the score immediately. A mismatch temporarily locks the board until `settle()` hides the cards. Restart clears the previous timers before starting a round.
 
 ## Online rooms and backend
 
-[Play Live Duel](https://sudip09-sys.github.io/WebProgramming/teamproject/online.html) on two devices. Create a room, copy its invite link, and send it to the second player. Both players see card flips and turn changes as they happen. After the final pair, either player can request a rematch.
+Choose **Online duel** in the same mode menu to play on two devices. Select **Create a room**, enter a nickname and difficulty, then copy the invite link. It takes the other player straight to **Join a room** with the code filled in. Both players see card flips and turn changes as they happen. After the final pair, either player can request a rematch.
 
 Convex checks each move, schedules turn changes, and saves the result. The [backend README](backend/README.md) describes the shared room data and includes instructions for running the standalone Node.js and SQLite demo.
 

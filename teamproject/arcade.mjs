@@ -28,7 +28,7 @@ function showTable(id, rows, firstColumn) {
   get(id).replaceChildren(table);
 }
 
-function showRecords() {
+export function showRecords() {
   const saved = loadRecords();
   if (dateLabel) {
     const date = dailyDate();

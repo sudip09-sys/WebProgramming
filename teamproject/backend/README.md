@@ -1,6 +1,6 @@
 # Memory Match Online Backend
 
-[Play Team 14’s Live Duel](https://sudip09-sys.github.io/WebProgramming/teamproject/online.html) from two devices. The public arcade connects to Convex. A standalone Node.js and SQLite version is also available for local development.
+[Play Team 14’s Live Duel](https://sudip09-sys.github.io/WebProgramming/teamproject/index.html#online) from two devices. The public arcade connects to Convex. A standalone Node.js and SQLite version is also available for local development.
 
 ## Live Duel with Convex
 
@@ -14,6 +14,7 @@ When two cards do not match, a scheduled mutation turns them face down and passe
 | [`convex/rooms.ts`](convex/rooms.ts) | Room sessions, move validation, turn scheduling, results and rematches |
 | [`convex/values.ts`](convex/values.ts) | Shared validators for state and public responses |
 | [`../online.mjs`](../online.mjs) | Live subscriptions, invite links and board rendering |
+| [`../vendor/`](../vendor/) | Browser client distributed with the pinned Convex package, including its license |
 | [`convex.test.ts`](convex.test.ts) | Two-player test covering a full round and rematch |
 
 From `teamproject/backend`, install dependencies and run the checks:
@@ -29,7 +30,7 @@ npm run test:convex
 1. In your [Convex dashboard](https://dashboard.convex.dev/), select the production deployment for Memory Match. Generate a deploy key under **Settings → Deploy Keys**.
 2. Store the key in the GitHub repository's **Settings → Secrets and variables → Actions** as the repository secret `CONVEX_DEPLOY_KEY`.
 3. Changes to the Convex backend on `main` trigger **Deploy Memory Match Live Duel**. To deploy manually, run the workflow from GitHub Actions. It type-checks and tests the backend, deploys it, and checks the public results query.
-4. Use the public Convex URL from the workflow summary in [`../online-config.mjs`](../online-config.mjs). GitHub Pages serves [`../online.html`](../online.html). Only the public URL belongs in the browser configuration.
+4. Use the public Convex URL from the workflow summary in [`../online-config.mjs`](../online-config.mjs). GitHub Pages serves the [online lobby](../index.html#online) inside the main game. Only the public URL belongs in the browser configuration.
 
 ## Run the local SQLite demo
 

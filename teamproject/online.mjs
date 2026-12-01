@@ -7,7 +7,13 @@ const codeField = $('room-code');
 const message = $('room-message');
 const validCode = /^[A-HJ-NP-Z2-9]{6}$/;
 const storageKey = 'memory-match-live-duel-v1';
-let inviteCode = new URLSearchParams(location.search).get('room')?.toUpperCase() ?? '';
+let screen = '';
+let visit = 0;
+let go;
+let sdkLoading;
+let savedSeat = loadSeat();
+let stopResults;
+let stopConnection;
 let client;
 let session = null;
 let state = null;
@@ -23,6 +29,7 @@ const token = () => [...crypto.getRandomValues(new Uint8Array(32))]
   .map(byte => byte.toString(16).padStart(2, '0')).join('');
 
 function remember(value) {
+  savedSeat = value;
   try {
     if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
     else sessionStorage.removeItem(storageKey);
@@ -39,23 +46,54 @@ function loadSeat() {
   }
 }
 
-function showLobby() {
+export function roomSeat() {
+  return savedSeat;
+}
+
+function roomLink(code) {
+  const url = new URL('index.html', location.href);
+  url.searchParams.set('room', code);
+  url.hash = 'join';
+  return url.href;
+}
+
+function loadSDK() {
+  if (globalThis.convex?.ConvexClient) return Promise.resolve();
+  if (!sdkLoading) {
+    sdkLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = new URL('./vendor/convex-browser-1.51.0.js', import.meta.url).href;
+      script.onload = resolve;
+      script.onerror = () => {
+        script.remove();
+        sdkLoading = undefined;
+        reject(new Error('The live room client could not load.'));
+      };
+      document.head.append(script);
+    });
+  }
+  return sdkLoading;
+}
+
+function clearRoomView() {
   unsubscribeRoom?.();
   unsubscribeRoom = undefined;
   session = state = null;
   feedKey = '';
-  inviteCode = '';
-  const url = new URL(location.href);
-  url.searchParams.delete('room');
-  history.replaceState(null, '', url);
-  remember(null);
   board.replaceChildren();
-  $('lobby').hidden = false;
-  $('lobby-title').textContent = 'Find a game';
-  $('create-room-options').hidden = false;
-  codeField.value = '';
-  $('online-room').hidden = true;
-  $('nickname').focus();
+}
+
+export function exitOnline() {
+  visit++;
+  screen = '';
+  clearRoomView();
+  stopResults?.();
+  stopConnection?.();
+  stopResults = stopConnection = undefined;
+  if (client) {
+    client.close();
+    client = undefined;
+  }
 }
 
 const mayPlay = room => room?.status === 'playing' && room.phase === 'playing' && room.viewer === room.turn;
@@ -67,9 +105,8 @@ function render(room) {
   const finished = room.status === 'finished';
   $('active-code').textContent = room.code;
   $('invite').hidden = !waiting;
-  const invite = new URL(location.href);
-  invite.searchParams.set('room', room.code);
-  $('invite-link').value = invite.href;
+  $('invite-link').value = roomLink(room.code);
+  notice($('live-title'), waiting ? 'Waiting for an opponent' : finished ? 'Round result' : 'Live duel');
   $('lobby').hidden = true;
   $('online-room').hidden = false;
   board.hidden = waiting;
@@ -141,17 +178,21 @@ function watchSeat(seat) {
     if (session === seat) render(room);
   }, error => {
     if (session !== seat) return;
-    if ([401, 404].includes(error?.data?.status)) showLobby();
+    if ([401, 404].includes(error?.data?.status)) {
+      remember(null);
+      go('online', '', true);
+    }
     notice(message, errorText(error));
   });
 }
 
 async function join(event) {
   event.preventDefault();
-  if (!client || pending) return;
+  if (!client || pending || !['host', 'join'].includes(screen)) return;
+  const started = visit;
   const name = $('nickname').value.trim();
   const code = codeField.value.trim().toUpperCase();
-  const isJoin = Boolean(inviteCode) || event.submitter?.value === 'join' || (!event.submitter && Boolean(code));
+  const isJoin = screen === 'join';
   if (isJoin && !validCode.test(code)) {
     notice(message, 'Enter a valid six-character room code.');
     codeField.focus();
@@ -159,21 +200,20 @@ async function join(event) {
   }
 
   pending = true;
-  $('create-room').disabled = $('join-room').disabled = true;
+  $('room-submit').disabled = true;
   try {
     const seatToken = token();
     const room = isJoin
       ? await client.mutation('rooms:joinRoom', { code, name, token: seatToken })
       : await client.mutation('rooms:createRoom', { name, difficulty: $('difficulty').value, token: seatToken });
-    watchSeat({ code: room.code, token: seatToken });
-    render(room);
-    notice(message, '');
-    $('room-heading').focus();
+    remember({ code: room.code, token: seatToken });
+    if (visit === started) go('room', room.code);
+    else if (screen === 'online') showResume();
   } catch (error) {
-    notice(message, errorText(error));
+    if (visit === started) notice(message, errorText(error));
   } finally {
-    $('create-room').disabled = $('join-room').disabled = false;
     pending = false;
+    updateConnection();
   }
 }
 
@@ -209,19 +249,12 @@ function results(rows) {
   notice($('results-status'), rows.length ? '' : 'Completed matches will appear here.');
 }
 
-if (validCode.test(inviteCode)) {
-  codeField.value = inviteCode;
-  $('lobby-title').textContent = 'Join room ' + inviteCode;
-  $('create-room-options').hidden = true;
-} else inviteCode = '';
-
 form.addEventListener('submit', join);
 board.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!mayPlay(state) || !button || button.getAttribute('aria-disabled') === 'true') return;
   move('rooms:playCard', { index: Number(button.dataset.index), version: state.version });
 });
-$('leave-room').addEventListener('click', () => { showLobby(); notice(message, ''); });
 $('rematch').addEventListener('click', () => move('rooms:readyForRematch'));
 $('copy-invite').addEventListener('click', async () => {
   try {
@@ -233,23 +266,56 @@ $('copy-invite').addEventListener('click', async () => {
   }
 });
 
-if (deploymentUrl && globalThis.convex?.ConvexClient) {
-  client = new globalThis.convex.ConvexClient(deploymentUrl);
-  $('refresh-results').hidden = true;
-  client.onUpdate('rooms:latestMatches', {}, rows => {
-    $('connection').dataset.online = 'true';
-    notice($('connection'), 'Connected to live rooms');
-    results(rows);
-  }, error => notice($('connection'), errorText(error)));
-  client.subscribeToConnectionState(connection => {
-    $('connection').dataset.online = String(connection.isWebSocketConnected);
-    notice($('connection'), connection.isWebSocketConnected ? 'Connected to live rooms' : 'Connecting to live rooms…');
-  });
-  const saved = loadSeat();
-  if (saved && (!inviteCode || inviteCode === saved.code)) watchSeat(saved);
-} else {
-  $('create-room').disabled = $('join-room').disabled = true;
-  $('refresh-results').hidden = true;
-  notice($('connection'), deploymentUrl ? 'The live room client could not load. Refresh to try again.' : 'Live rooms are waiting for server setup.');
-  notice($('results-status'), 'Results appear once the live room server is connected.');
+function updateConnection() {
+  const connected = Boolean(client?.connectionState().isWebSocketConnected);
+  $('connection').dataset.online = String(connected);
+  notice($('connection'), connected ? 'Connected to live rooms' : 'Connecting to live rooms…');
+  $('room-submit').disabled = !connected || pending;
+}
+
+function showResume() {
+  $('resume-room').hidden = !savedSeat;
+  $('resume-code').textContent = savedSeat ? 'Return to room ' + savedSeat.code : '';
+}
+
+export async function showOnline(step, code, navigate) {
+  go = navigate;
+  screen = step;
+  const currentVisit = ++visit;
+  clearRoomView();
+  const formVisible = step === 'host' || step === 'join';
+  $('live-menu').hidden = step !== 'online';
+  $('lobby').hidden = !formVisible;
+  $('online-room').hidden = true;
+  $('results').hidden = formVisible;
+  $('create-room-options').hidden = step !== 'host';
+  $('join-room-options').hidden = step !== 'join';
+  codeField.required = step === 'join';
+  codeField.disabled = step !== 'join';
+  codeField.value = step === 'join' ? code : '';
+  $('live-back').href = step === 'online' ? '#play' : '#online';
+  $('live-back').textContent = step === 'online' ? '← Game modes' : '← Online lobby';
+  const titles = {online: 'Online duel', host: 'Create a room', join: code ? 'Join room ' + code : 'Join a room', room: 'Opening room…'};
+  notice($('live-title'), titles[step]);
+  notice($('room-submit'), step === 'join' ? 'Join room' : 'Create room');
+  updateConnection();
+  notice(message, '');
+  showResume();
+  if (formVisible && !$('nickname').value) $('nickname').value = $('player-name').value.trim();
+
+  try {
+    await loadSDK();
+    if (visit !== currentVisit) return;
+    if (!client) {
+      client = new globalThis.convex.ConvexClient(deploymentUrl);
+      stopResults = client.onUpdate('rooms:latestMatches', {}, results, error => notice($('results-status'), errorText(error)));
+      stopConnection = client.subscribeToConnectionState(updateConnection);
+    }
+    updateConnection();
+    if (step === 'room' && savedSeat) watchSeat(savedSeat);
+  } catch {
+    if (visit !== currentVisit) return;
+    notice($('connection'), 'Could not connect to live rooms. Check your connection and reopen Online duel.');
+    $('room-submit').disabled = true;
+  }
 }
