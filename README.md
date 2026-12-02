@@ -23,6 +23,8 @@ Coursework and projects arranged by week.
 - [Week 11 Friday - React tasks, props and homework](<Week11 friday/tasks.html>)
 - [Week 12 - React State](week12/index.html)
 - [Week 12 Friday - React Effects](Week12_Friday/index.html)
+- [Week 13 Monday - React Forms](week13/index.html)
+- [Week 13 Friday - React Router portfolio](https://sudip09-sys.github.io/Portfolio/week13-friday/) · [Practice exercises](https://sudip09-sys.github.io/Portfolio/week13-friday/practice/)
 
 ## Projects
 
