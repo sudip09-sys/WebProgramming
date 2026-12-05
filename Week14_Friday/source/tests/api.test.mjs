@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {apiFetch,mergeRepos,validUsername} from '../src/utils/api.js';
+test('successful JSON response',async()=>{global.fetch=async()=>new Response('{"hello":true}',{status:200,headers:{'content-type':'application/json'}});assert.deepEqual((await apiFetch('test')).data,{hello:true})});
+test('404 checked explicitly',async()=>{global.fetch=async()=>new Response('{}',{status:404,headers:{'content-type':'application/json'}});await assert.rejects(apiFetch('test'),e=>e.status===404)});
+test('204 has no JSON body',async()=>{global.fetch=async()=>new Response(null,{status:204});assert.equal((await apiFetch('test')).data,null)});
+test('non-JSON and malformed JSON rejected',async()=>{global.fetch=async()=>new Response('<html>',{status:200,headers:{'content-type':'text/html'}});await assert.rejects(apiFetch('test'),/Expected JSON/);global.fetch=async()=>new Response('{bad}',{status:200,headers:{'content-type':'application/json'}});await assert.rejects(apiFetch('test'),/not valid JSON/)});
+test('429 reports rate limit',async()=>{global.fetch=async()=>new Response('{}',{status:429,headers:{'content-type':'application/json','x-ratelimit-remaining':'0'}});await assert.rejects(apiFetch('test'),/rate limit/i)});
+test('pagination deduplicates',()=>assert.deepEqual(mergeRepos([{id:1},{id:2}],[{id:2},{id:3}]).map(x=>x.id),[1,2,3]));
+test('username validation',()=>{assert.equal(validUsername('sudip09-sys'),true);assert.equal(validUsername('a/b'),false);assert.equal(validUsername('bad--user'),false)});

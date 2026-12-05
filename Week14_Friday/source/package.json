@@ -1,0 +1,1 @@
+{"name":"sudip-week14-api-lab","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test tests/*.test.mjs"},"dependencies":{"react":"18.3.1","react-dom":"18.3.1","react-router-dom":"6.30.6"},"devDependencies":{"vite":"6.4.1"}}
