@@ -1,15 +1,93 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {HashRouter,Routes,Route,Link,NavLink,useLocation,Outlet} from 'react-router-dom';
+import {HashRouter,Routes,Route,Link,NavLink,useLocation,Outlet,useParams} from 'react-router-dom';
 import {PageHeading} from './components/ui.jsx';
 import {Projects,Explorer,About,RepoDetail} from './pages/Portfolio.jsx';
 import {Exercise,ExerciseIndex,exercises} from './pages/Practice.jsx';
-import Advanced from './pages/Advanced.jsx';
 import './style.css';
 
-const course='https://muxiddin19.github.io/WebPro/week13/';
-const resources=[['Study Guide · four exercises',course+'WebPro_Week14_Mon_StudyGuide.html#exercises'],['Video Lecture · challenge',course+'WebPro_Week14_Mon_VideoLecture.html#slide-13'],['Sprint Quiz · 12 questions',course+'WebPro_Week14_Mon_SprintQuiz.html'],['Weekly Google Forms quiz','https://docs.google.com/forms/d/e/1FAIpQLScYvpQLT71OirkAq_qv3nO_yAu7lcfOuTGP8tzGMHL8uy_aIg/viewform'],['Lecture demos',course+'WebPro_Week14_Mon_APIIntegration_demos.html']];
-function Layout(){const {pathname}=useLocation();React.useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[pathname]);return <><a className="skip" href="#main">Skip to content</a><header className="site-nav"><div className="nav-inner"><Link to="/" className="brand"><span className="brand-icon">&lt;/&gt;</span><span>Sudip<span className="accent">Lab</span><small>API OBSERVATORY</small></span></Link><nav aria-label="Main navigation">{[['/','Overview'],['/practice','Exercises'],['/explorer','Explorer'],['/projects','Projects'],['/about','About'],['/advanced','API lab']].map(([url,label])=><NavLink end={url==='/'} key={url} to={url}>{label}</NavLink>)}</nav><a className="external" href="https://sudip09-sys.github.io/WebProgramming/">Coursework ↗</a></div></header><main id="main" className="shell"><Outlet/></main><footer className="footer shell"><span>Sudip Sah · Gachon University</span><span>Week 14 · API Integration · Web Programming</span><a href="https://github.com/sudip09-sys/WebProgramming" target="_blank" rel="noreferrer">Source ↗</a></footer></>}
-function Home(){return <><section className="hero"><div><p className="eyebrow"><span className="live-dot"/> WEEK 14 / API INTEGRATION</p><h1>From request<br/>to <em>reality<span>.</span></em></h1><p>My React API lab: four experiments, a repository explorer, and a living portfolio powered by GitHub. Test what happens between the browser and an API.</p><div className="actions"><Link className="primary button" to="/practice">Start exercises →</Link><Link className="button" to="/projects">Live portfolio ↗</Link></div><p className="small">Week 14 Monday · API Integration with React</p></div><div className="hero-visual"><div className="window-top"><span/><span/><span/><small>request-flow.jsx</small></div><div className="diagram"><div className="diagram-card"><span>01 / CLIENT</span><strong>React component</strong><code>useFetch(url)</code></div><div className="diagram-line"><i/> GET <i/></div><div className="diagram-card api"><span>02 / API</span><strong>GitHub REST</strong><code>200 · JSON</code></div><div className="diagram-line"><i/> RESPONSE <i/></div><div className="diagram-card"><span>03 / SCREEN</span><strong>Loading · Error · Data</strong><code>Render the result</code></div></div><div className="window-bottom"><span className="live-dot"/> Validated · Cancelable · No API keys</div></div></section><section className="marks"><div><strong>40%</strong><span>Personal portfolio</span></div><div><strong>30%</strong><span>Four exercises</span></div><div><strong>30%</strong><span>Video challenge</span></div><div><strong>6</strong><span>Required deliverables</span></div></section><section className="home-section"><div className="section-top"><div><p className="eyebrow">01 / Required coursework</p><h2>Four independent experiments</h2></div><Link className="muted-link" to="/practice">All exercises ↗</Link></div><div className="task-grid">{exercises.map(x=><Link className="task-card" key={x.id} to={'/practice/'+x.id}><span className="task-num">{x.num}</span><div><h3>{x.title}</h3><p>{x.desc}</p><small>{x.concept}</small></div><span className="arrow">↗</span></Link>)}</div></section><section className="home-section"><p className="eyebrow">02 / Build with real data</p><div className="feature-grid"><Link className="feature" to="/explorer"><span className="pill">30% · Challenge</span><h2>Repository explorer</h2><p>Search users, handle 404s, filter languages, open repositories and load more.</p><span>Explore →</span></Link><Link className="feature" to="/projects"><span className="pill">40% · Homework</span><h2>GitHub-powered portfolio</h2><p>Real projects, repository routes, recent commits and GitHub profile data.</p><span>Open portfolio →</span></Link></div><Link className="task-card extra" to="/advanced"><span className="task-num">+</span><div><h3>API control room</h3><p>CRUD, rate limits, bearer headers and CORS demonstrations.</p></div><span className="arrow">↗</span></Link></section><section className="home-section"><p className="eyebrow">03 / Course references</p><h2>Original study resources</h2><p>Official quizzes open separately. This project does not submit quiz scores.</p><div className="resources">{resources.map(([label,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{label}<span>↗</span></a>)}</div></section></>}
-function Missing(){return <><PageHeading kicker="404" title="Route not found" description="Return to the overview or try an exercise."/><Link className="button" to="/">Go home</Link></>}
-createRoot(document.getElementById('root')).render(<HashRouter><Routes><Route element={<Layout/>}><Route index element={<Home/>}/><Route path="practice" element={<ExerciseIndex/>}/><Route path="practice/:id" element={<Exercise/>}/><Route path="explorer" element={<Explorer/>}/><Route path="projects" element={<Projects/>}/><Route path="projects/:name" element={<RepoDetail/>}/><Route path="about" element={<About/>}/><Route path="advanced" element={<Advanced/>}/><Route path="*" element={<Missing/>}/></Route></Routes></HashRouter>);
+// Week 14 workbench — the active layout and personal notes.
+const W14h = React.createElement;
+const W14ReviewContext = React.createContext(null);
+const W14StorageKey = "sudip-api-workbench-notes-v1";
+const W14Prompts = {
+ effect: "Start the slow request, then start the fast one. Look at which request arrives and what cleanup does.",
+ post: "Read post #1, switch to another post, then try a missing post. Compare the three states.",
+ json: "Run both decoders on valid JSON, then try the invalid sample. Compare when the result or error appears.",
+ inspect: "Try a normal response, a missing resource and an empty body. Pay attention to status and content type."
+};
+function W14readNotes(){
+ try {
+  const raw=JSON.parse(localStorage.getItem(W14StorageKey)||"{}");
+  return Object.fromEntries(exercises.map(x=>{
+   const item=raw&&raw[x.id];
+   return [x.id,{reviewed:item?.reviewed===true,note:typeof item?.note==="string"?item.note.slice(0,500):""}];
+  }));
+ } catch {return {}}
+}
+function W14Sidebar(){
+ const {records}=React.useContext(W14ReviewContext);
+ const checked=exercises.filter(x=>records[x.id]?.reviewed).length;
+ return W14h("aside",{className:"lab-nav","aria-label":"Exercise navigation"},
+  W14h("div",{className:"lab-nav-top"},W14h("div",{className:"lab-symbol"},"</>"),W14h("strong",null,"Fetch Studio"),W14h("small",null,"Week 14")),
+  W14h("div",{className:"exercise-group"},W14h("h2",null,"WORKBENCH"),W14h("ul",null,W14h("li",null,W14h(NavLink,{to:"/",end:true},"Overview")),W14h("li",null,W14h(NavLink,{to:"/practice",end:true},"All exercises")))),
+  W14h("div",{className:"exercise-group"},W14h("h2",null,"EXERCISES"),W14h("ul",null,exercises.map(x=>W14h("li",{key:x.id},W14h(NavLink,{to:"/practice/"+x.id},W14h("span",{className:"nav-number"},x.num),W14h("span",null,x.title),records[x.id]?.reviewed?W14h("span",{className:"nav-check","aria-label":"Reviewed"},"✓"):null))))),
+  W14h("div",{className:"exercise-group"},W14h("h2",null,"GITHUB"),W14h("ul",null,W14h("li",null,W14h(NavLink,{to:"/explorer"},"Repository explorer")),W14h("li",null,W14h(NavLink,{to:"/projects"},"My projects")),W14h("li",null,W14h(NavLink,{to:"/about"},"About me")))),
+  W14h("div",{className:"nav-progress"},W14h("span",null,checked+" / 4 reviewed"),W14h("progress",{value:checked,max:4,"aria-label":"Exercises reviewed"}))
+ );
+}
+function W14Layout(){
+ const {pathname}=useLocation();
+ const [records,setRecords]=React.useState(W14readNotes);
+ const [storageOk,setStorageOk]=React.useState(true);
+ React.useEffect(()=>{window.scrollTo({top:0,behavior:"instant"})},[pathname]);
+ React.useEffect(()=>{try{localStorage.setItem(W14StorageKey,JSON.stringify(records));setStorageOk(true)}catch{setStorageOk(false)}},[records]);
+ const change=(id,changes)=>setRecords(prev=>({...prev,[id]:{reviewed:false,note:"",...prev[id],...changes}}));
+ return W14h(W14ReviewContext.Provider,{value:{records,change,storageOk}},
+  W14h("div",{className:"shell lab-shell"},
+   W14h("header",{className:"lab-topline"},W14h("a",{href:"https://sudip09-sys.github.io/WebProgramming/"},"← Coursework homepage"),W14h("span",null,"Sudip Sah · Web Programming")),
+   W14h("div",{className:"lab-layout"},W14h(W14Sidebar),W14h("main",{className:"exercise-workspace",id:"main"},W14h(Outlet))),
+   W14h("footer",{className:"lab-footer"},W14h("span",null,"Sudip Sah · Gachon University"),W14h("span",null,"Week 14 · API Integration"))
+  )
+ );
+}
+function W14Home(){
+ const {records}=React.useContext(W14ReviewContext);
+ const checked=exercises.filter(x=>records[x.id]?.reviewed).length;
+ const next=exercises.find(x=>!records[x.id]?.reviewed);
+ return W14h(React.Fragment,null,
+  W14h("section",{className:"workbench-hero"},W14h("div",null,W14h("p",{className:"eyebrow"},"WEEK 14 / API INTEGRATION"),W14h("h1",null,"Fetch",W14h("span",null,"Studio.")),W14h("p",null,"A small workspace for trying API requests, reading their responses and exploring real GitHub projects."),W14h("div",{className:"actions"},W14h(Link,{className:"button primary",to:next?"/practice/"+next.id:"/practice"},next?"Continue exercises →":"Review exercises →"),W14h(Link,{className:"button",to:"/explorer"},"Search repos"))),
+   W14h("div",{className:"home-checklist"},W14h("p",{className:"eyebrow"},"MY SESSION"),W14h("strong",{className:"review-count"},checked,W14h("small",null," / 4")),W14h("progress",{max:4,value:checked,"aria-label":"Review progress"}),W14h("ul",null,exercises.map(x=>W14h("li",{key:x.id},W14h("span",null,x.title),W14h("span",{className:records[x.id]?.reviewed?"done-text":"pending-text"},records[x.id]?.reviewed?"Reviewed":"Try it")))))),
+  W14h("section",{className:"home-section"},W14h("div",{className:"section-top"},W14h("h2",null,"Practice exercises"),W14h(Link,{className:"muted-link",to:"/practice"},"View all ↗")),W14h("div",{className:"task-grid"},exercises.map(x=>W14h(Link,{className:"task-card",key:x.id,to:"/practice/"+x.id},W14h("span",{className:"task-num"},x.num),W14h("div",null,W14h("h3",null,x.title),W14h("p",null,x.desc),W14h("small",null,records[x.id]?.reviewed?"✓ Reviewed":x.concept)),W14h("span",{className:"arrow"},"↗"))))),
+  W14h("section",{className:"home-section"},W14h("h2",null,"Working with GitHub"),W14h("div",{className:"feature-grid"},W14h(Link,{className:"feature",to:"/explorer"},W14h("span",{className:"pill"},"SEARCH"),W14h("h3",null,"Repository explorer"),W14h("p",null,"Look up a user, filter projects and open a repository."),W14h("span",null,"Explore →")),W14h(Link,{className:"feature",to:"/projects"},W14h("span",{className:"pill"},"PORTFOLIO"),W14h("h3",null,"My live projects"),W14h("p",null,"Project details, recent commits and my GitHub profile."),W14h("span",null,"View projects →"))))
+ );
+}
+function W14Notebook({id}){
+ const {records,change,storageOk}=React.useContext(W14ReviewContext);
+ const record=records[id]||{reviewed:false,note:""};
+ const [draft,setDraft]=React.useState(record.note);
+ const [saved,setSaved]=React.useState(false);
+ return W14h("section",{className:"panel notebook"},
+  W14h("div",{className:"section-top"},W14h("div",null,W14h("h2",null,"My lab notes"),W14h("p",null,W14Prompts[id])),W14h("span",{className:"pill "+(record.reviewed?"green":"")},record.reviewed?"Reviewed":"Not reviewed")),
+  W14h("label",{className:"field"},"What did I notice?",W14h("textarea",{value:draft,onChange:e=>{setDraft(e.target.value);setSaved(false)},maxLength:500,rows:3,placeholder:"Write what happened when you tried the experiment."})),
+  W14h("div",{className:"actions"},W14h("button",{type:"button",className:"primary",onClick:()=>{change(id,{note:draft.trim()});setSaved(true)}},saved?"Saved ✓":"Save note"),W14h("button",{type:"button",onClick:()=>change(id,{reviewed:!record.reviewed,note:draft.trim()})},record.reviewed?"Mark not reviewed":"Mark reviewed ✓"),W14h("span",{className:"note-count"},draft.length+"/500")),
+  W14h("small",{className:"notebook-hint",role:"status"},storageOk?"Notes and review status stay in this browser.":"Browser storage unavailable; notes stay for this session.")
+ );
+}
+function W14Exercise(){
+ const {id}=useParams();
+ return W14h(React.Fragment,null,W14h(Exercise,null),exercises.some(x=>x.id===id)&&W14h(W14Notebook,{id,key:id}));
+}
+function W14Missing(){
+ return W14h(React.Fragment,null,W14h(PageHeading,{kicker:"404",title:"Page not found",description:"Choose an exercise from the workbench."}),W14h(Link,{className:"button",to:"/"},"Go home"));
+}
+createRoot(document.getElementById("root")).render(W14h(HashRouter,null,W14h(Routes,null,W14h(Route,{element:W14h(W14Layout)},
+ W14h(Route,{index:true,element:W14h(W14Home)}),
+ W14h(Route,{path:"practice",element:W14h(ExerciseIndex)}),
+ W14h(Route,{path:"practice/:id",element:W14h(W14Exercise)}),
+ W14h(Route,{path:"explorer",element:W14h(Explorer)}),
+ W14h(Route,{path:"projects",element:W14h(Projects)}),
+ W14h(Route,{path:"projects/:name",element:W14h(RepoDetail)}),
+ W14h(Route,{path:"about",element:W14h(About)}),
+ W14h(Route,{path:"*",element:W14h(W14Missing)})
+))));
