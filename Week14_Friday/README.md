@@ -3,10 +3,10 @@
 A React workspace for practicing API requests and reading responses.
 
 ## Features
-- Request race: simulate two requests and observe effect cleanup.
-- Post reader: load JSONPlaceholder post #1 and handle loading and errors.
-- JSON workbench: compare the two JSON-decoding methods.
-- Response inspector: check status, content type and response bodies.
+- Request race: animated progress lanes, measured timing and cleanup of the older simulated request.
+- Post reader: live post ID input, three-state indicators, reader/raw JSON modes and response metrics.
+- JSON workbench: two parallel decoding lanes with editable samples, timing and output comparison.
+- Response inspector: five scenarios with step-by-step status, MIME and JSON validation gates.
 - Repository explorer: search public GitHub users, filter languages, open repositories.
 - Live projects and About page: GitHub repositories, details, commits, and profile data.
 - Personal lab notes and review progress, stored locally in the browser.
