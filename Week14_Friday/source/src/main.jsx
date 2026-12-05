@@ -11,10 +11,10 @@ const W14h = React.createElement;
 const W14ReviewContext = React.createContext(null);
 const W14StorageKey = "sudip-api-workbench-notes-v1";
 const W14Prompts = {
- effect: "Start the slow request, then start the fast one. Look at which request arrives and what cleanup does.",
- post: "Read post #1, switch to another post, then try a missing post. Compare the three states.",
- json: "Run both decoders on valid JSON, then try the invalid sample. Compare when the result or error appears.",
- inspect: "Try a normal response, a missing resource and an empty body. Pay attention to status and content type."
+ effect: "Run the race and observe how the slow request is cancelled. Compare the two lanes.",
+ post: "Read post #1 in Reader and Raw JSON mode, then try another ID and a missing post.",
+ json: "Compare both lanes with a valid sample, then try an invalid one. Note the result order.",
+ inspect: "Try three different response scenarios and identify which validation gate stops each one."
 };
 function W14readNotes(){
  try {
@@ -58,7 +58,7 @@ function W14Home(){
  return W14h(React.Fragment,null,
   W14h("section",{className:"workbench-hero"},W14h("div",null,W14h("p",{className:"eyebrow"},"WEEK 14 / API INTEGRATION"),W14h("h1",null,"Fetch",W14h("span",null,"Studio.")),W14h("p",null,"A small workspace for trying API requests, reading their responses and exploring real GitHub projects."),W14h("div",{className:"actions"},W14h(Link,{className:"button primary",to:next?"/practice/"+next.id:"/practice"},next?"Continue exercises →":"Review exercises →"),W14h(Link,{className:"button",to:"/explorer"},"Search repos"))),
    W14h("div",{className:"home-checklist"},W14h("p",{className:"eyebrow"},"MY SESSION"),W14h("strong",{className:"review-count"},checked,W14h("small",null," / 4")),W14h("progress",{max:4,value:checked,"aria-label":"Review progress"}),W14h("ul",null,exercises.map(x=>W14h("li",{key:x.id},W14h("span",null,x.title),W14h("span",{className:records[x.id]?.reviewed?"done-text":"pending-text"},records[x.id]?.reviewed?"Reviewed":"Try it")))))),
-  W14h("section",{className:"home-section"},W14h("div",{className:"section-top"},W14h("h2",null,"Practice exercises"),W14h(Link,{className:"muted-link",to:"/practice"},"View all ↗")),W14h("div",{className:"task-grid"},exercises.map(x=>W14h(Link,{className:"task-card",key:x.id,to:"/practice/"+x.id},W14h("span",{className:"task-num"},x.num),W14h("div",null,W14h("h3",null,x.title),W14h("p",null,x.desc),W14h("small",null,records[x.id]?.reviewed?"✓ Reviewed":x.concept)),W14h("span",{className:"arrow"},"↗"))))),
+  W14h("section",{className:"home-section"},W14h("div",{className:"section-top"},W14h("h2",null,"Practice exercises"),W14h(Link,{className:"muted-link",to:"/practice"},"View all ↗")),W14h("div",{className:"task-grid"},exercises.map(x=>W14h(Link,{className:"task-card creative-task","data-module":x.id,key:x.id,to:"/practice/"+x.id},W14h("span",{className:"task-num"},x.symbol),W14h("div",null,W14h("h3",null,x.title),W14h("p",null,x.desc),W14h("small",null,records[x.id]?.reviewed?"✓ Reviewed":x.concept)),W14h("span",{className:"arrow"},"↗"))))),
   W14h("section",{className:"home-section"},W14h("h2",null,"Working with GitHub"),W14h("div",{className:"feature-grid"},W14h(Link,{className:"feature",to:"/explorer"},W14h("span",{className:"pill"},"SEARCH"),W14h("h3",null,"Repository explorer"),W14h("p",null,"Look up a user, filter projects and open a repository."),W14h("span",null,"Explore →")),W14h(Link,{className:"feature",to:"/projects"},W14h("span",{className:"pill"},"PORTFOLIO"),W14h("h3",null,"My live projects"),W14h("p",null,"Project details, recent commits and my GitHub profile."),W14h("span",null,"View projects →"))))
  );
 }
