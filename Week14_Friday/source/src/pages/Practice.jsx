@@ -5,12 +5,12 @@ import {POSTS,responseMeta,isJSON} from '../utils/api.js';
 import {PageHeading,Status,Code} from '../components/ui.jsx';
 
 export const exercises=[
- {id:'effect',num:'01',title:'The async effect',desc:'Race two requests, watch cleanup, and learn why an effect cannot return a Promise.',concept:'useEffect · AbortController'},
- {id:'post',num:'02',title:'Post signal',desc:'Fetch the first JSONPlaceholder post, surface its title, and test success and failure.',concept:'fetch · loading/error/data'},
- {id:'json',num:'03',title:'JSON decode desk',desc:'Compare parsing a string synchronously with decoding a Response asynchronously.',concept:'JSON.parse · response.json'},
- {id:'inspect',num:'04',title:'Response inspector',desc:'Inspect HTTP status, content type, res.ok and unexpected response bodies.',concept:'Headers · status · validation'}
+ {id:'effect',num:'01',title:'Request race',desc:'Start two delayed requests and see which one reaches the screen.',concept:'useEffect · AbortController'},
+ {id:'post',num:'02',title:'Post reader',desc:'Read the first post from a public API, then try a missing one.',concept:'fetch · loading/error/data'},
+ {id:'json',num:'03',title:'JSON workbench',desc:'Try the same JSON with two different decoding methods.',concept:'JSON.parse · response.json'},
+ {id:'inspect',num:'04',title:'Response inspector',desc:'Check what actually came back before reading the body.',concept:'Headers · status · validation'}
 ];
-export function ExerciseIndex(){return <><PageHeading kicker="30% · Lecture notes" title="Four practice experiments" description="Every answer is explained in plain English and paired with a working React experiment."/><div className="task-grid">{exercises.map(x=><Link className="task-card" key={x.id} to={'/practice/'+x.id}><span className="task-num">{x.num}</span><div><h2>{x.title}</h2><p>{x.desc}</p><small>{x.concept}</small></div><span className="arrow">↗</span></Link>)}</div></>}
+export function ExerciseIndex(){return <><PageHeading kicker="Practice bench" title="Practice exercises" description="Choose an experiment and try the controls before reading the explanation."/><div className="task-grid">{exercises.map(x=><Link className="task-card" key={x.id} to={'/practice/'+x.id}><span className="task-num">{x.num}</span><div><h2>{x.title}</h2><p>{x.desc}</p><small>{x.concept}</small></div><span className="arrow">↗</span></Link>)}</div></>}
 
 function delay(ms,signal){return new Promise((resolve,reject)=>{const id=setTimeout(resolve,ms);signal.addEventListener('abort',()=>{clearTimeout(id);reject(new DOMException('Request aborted','AbortError'))},{once:true});});}
 function EffectLab(){
