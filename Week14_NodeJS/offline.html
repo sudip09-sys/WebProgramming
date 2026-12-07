@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Node Workshop | Sudip Sah</title>
+<style>
+:root{color-scheme:dark;--surface:#151519;--line:#37333c;--text:#f8f5f8;--muted:#c6bfca;--accent:#ff8d9b;--green:#a9f2ca;--red:#ff9cad;--mono:ui-monospace,Consolas,monospace;--ink:var(--text);font-family:system-ui,sans-serif;color:var(--text);background:#101014;line-height:1.55}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#3b1828,transparent 42rem),#101014;min-height:100vh}h1{margin:.15em 0;font-size:clamp(2.4rem,5.5vw,4.5rem);line-height:1.06;letter-spacing:-.055em;overflow-wrap:anywhere}h2,h3,h4{margin:0 0 .7rem;line-height:1.2}h2{font-size:1.45rem}h3{font-size:1.1rem}p{margin:.35rem 0 .75rem}a{color:var(--accent);text-underline-offset:.2em}button,input,textarea,select{font:inherit;color:inherit}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;cursor:pointer;text-decoration:none;font-weight:700;font-size:.88rem;border:1px solid var(--line);border-radius:.55rem;padding:.55rem .85rem;background:transparent;color:var(--text);transition:background .16s,border-color .16s}button:hover:not(:disabled),.button:hover{background:#2f202b;border-color:#b96980}.primary,button[type=submit]{background:var(--accent);color:#231018;border-color:transparent}.primary:hover:not(:disabled),button[type=submit]:hover:not(:disabled){background:#ffb0bc;color:#231018;border-color:transparent}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:2px solid #ffc0cb;outline-offset:3px}.lab-shell{width:min(76rem,calc(100% - 2rem));margin:auto;padding:2.35rem 0 3rem}.lab-topline{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:1.5rem;font-size:.85rem;color:var(--muted)}.lab-layout{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.25rem;align-items:start}.lab-nav{position:sticky;top:1rem;display:grid;gap:1rem;border:1px solid var(--line);border-radius:1rem;padding:.9rem;background:var(--surface);min-width:0}.lab-nav-top{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding-bottom:.75rem;border-bottom:1px solid var(--line)}.lab-nav-top strong{font-size:.95rem}.lab-nav-top small{font-size:.7rem;color:var(--muted);margin-left:auto}.lab-symbol{display:grid;place-items:center;width:2.1rem;aspect-ratio:1;background:#39202d;color:#ffb0bc;border-radius:.52rem;font:700 .85rem var(--mono)}.exercise-group h2{color:var(--muted);font-size:.72rem;letter-spacing:.07em;margin:0 0 .38rem}.exercise-group ul{display:grid;gap:.18rem;list-style:none;padding:0;margin:0}.exercise-group a{display:flex;gap:.5rem;align-items:center;color:var(--text);padding:.45rem .55rem;border-radius:.45rem;text-decoration:none;font-size:.84rem;overflow-wrap:anywhere}.exercise-group a:hover{background:#251e27}.exercise-group a.active,.exercise-group a[aria-current]{background:#39202d;color:#ffb0bc;font-weight:700}.nav-number{font:.7rem var(--mono);opacity:.8}.nav-check{margin-left:auto;color:var(--green);font-size:.75rem}.nav-progress{border-top:1px solid var(--line);padding-top:.8rem;display:grid;gap:.3rem;font-size:.75rem;color:var(--muted)}progress{width:100%;height:.55rem;accent-color:var(--accent)}.exercise-workspace{min-width:0;min-height:70vh}.lab-footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line);padding:1.2rem 0 0;margin-top:2rem;color:var(--muted);font-size:.75rem}.eyebrow{font:700 .75rem/1.5 var(--mono);letter-spacing:.075em;color:var(--accent);margin:0 0 .65rem;text-transform:uppercase}
+:root{--accent:#ff8d9b;--green:#a9f2ca;--amber:#f4ce91}
+.brand{display:flex;align-items:center;gap:.6rem;color:var(--text);text-decoration:none;padding:0 0 .8rem;border-bottom:1px solid var(--line)}
+.mode{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #77634f;border-radius:99px;padding:.25rem .65rem;color:var(--amber);font-size:.75rem}.mode.live{color:var(--green);border-color:#537462}
+.mode::before{content:'';height:7px;width:7px;border-radius:50%;background:currentColor}
+#navigation{display:grid;gap:.25rem}#navigation a{display:flex;align-items:center;gap:.5rem;color:var(--text);padding:.55rem .45rem;border-radius:.45rem;text-decoration:none;font-size:.84rem;line-height:1.3}#navigation a[aria-current="page"]{background:#39202d;color:#ffb0bc;font-weight:700}#navigation a:hover{background:#2b212b}#navigation small{font: .7rem var(--mono);color:var(--accent);min-width:1.4rem}#navigation .mark{margin-left:auto;color:var(--green)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(1rem,3vw,2rem);align-items:center;border:1px solid var(--line);border-radius:1.1rem;background:radial-gradient(ellipse at 20% 100%,#62253b,transparent 70%),#1c151d;padding:clamp(1rem,3vw,2.4rem)}.hero h1{font-size:clamp(2.6rem,5vw,4.9rem);letter-spacing:-.07em}.hero h1 span{display:block;color:#ffb0bc}.hero p{max-width:34rem;color:var(--muted)}.eyebrow{font:.72rem var(--mono);color:var(--accent);letter-spacing:.07em}.terminal{border:1px solid #443945;background:#100e14;border-radius:.75rem;overflow:hidden;min-width:0}.term-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .85rem;background:#23202a;border-bottom:1px solid #443945;font:.72rem var(--mono);color:#c9becd}.lights{display:flex;gap:.3rem}.lights i{width:8px;height:8px;border-radius:50%;background:#fa889c}.lights i:nth-child(2){background:#e8b968}.lights i:nth-child(3){background:#8dddaf}.terminal pre{margin:0;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e9dc;font:.82rem/1.65 var(--mono);min-height:6rem}
+.tiles,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}.tile{display:grid;grid-template-columns:2.5rem 1fr auto;gap:.8rem;color:var(--text);text-decoration:none;padding:1rem;background:#19171d;border:1px solid var(--line);border-radius:.8rem;align-items:start}.tile:hover{border-color:var(--accent)}.tile b{font-size:1rem}.tile p{color:var(--muted);font:.8rem/1.45 system-ui;margin:.4rem 0 0}.tile .arrow{color:var(--accent)}.glyph{width:2.4rem;height:2.4rem;border-radius:.55rem;display:grid;place-items:center;background:#28352e;color:#b2efc9;font:bold .9rem var(--mono)}.tile:nth-child(2n) .glyph{background:#3b2433;color:#ffacba}.tile:nth-child(3n) .glyph{background:#352e45;color:#d0c1ff}
+.section-label{margin:1.6rem 0 .8rem}.page-heading{padding:0 0 1rem;margin:0 0 1rem;border-bottom:1px solid var(--line)}.page-heading h1{font-size:clamp(2.2rem,4.8vw,3.9rem);line-height:1.08}.page-heading p{color:var(--muted);max-width:50rem}.panel{padding:clamp(.9rem,2.5vw,1.4rem);border:1px solid var(--line);background:var(--surface);border-radius:.85rem;margin:0 0 1rem;min-width:0}.panel p{color:var(--muted);font-size:.88rem}.panel h2{font-size:1.2rem}.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.8rem 0}.actions:last-child{margin-bottom:0}.primary{background:var(--accent);border-color:transparent;color:#26131b}.primary:hover:not(:disabled){background:#ffb0bc;color:#26131b}.selected{background:#39202d;border-color:var(--accent);color:#ffb0bc}
+.field{display:grid;gap:.4rem;font-size:.84rem;color:var(--muted);min-width:0}input,select{width:100%;min-width:0;padding:.62rem .65rem;background:#100e14;border:1px solid #514553;border-radius:.4rem;color:var(--text)}input[type=number]{min-width:0}.form-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:.5rem;align-items:end}.form-grid label{font-size:.72rem;color:var(--muted)}.form-grid input{padding:.46rem;font-size:.86rem}.statline{display:flex;flex-wrap:wrap;gap:.55rem;margin:.7rem 0}.metric{flex:1 1 115px;border-top:1px solid var(--line);padding:.7rem .25rem}.metric strong{font:700 1.45rem var(--mono);display:block;color:var(--green)}.metric small{font-size:.73rem;color:var(--muted)}.pill{display:inline-block;border:1px solid #4d6856;border-radius:99px;padding:.15rem .5rem;font:700 .75rem var(--mono);color:var(--green)}.warn{color:var(--amber)!important;border-color:#77634f}.bad{color:#ff9cad!important;border-color:#864d58}.result{background:#100e14;border:1px solid #3d3542;padding:1rem;border-radius:.55rem;margin:.6rem 0;overflow-wrap:anywhere}.result pre,pre.code{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:.8rem/1.65 var(--mono);color:#bfe6ce}pre.code{background:#100e14;border:1px solid #3d3542;padding:1rem;border-radius:.55rem}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}th,td{padding:.65rem .45rem;border-bottom:1px solid var(--line)}th{font-size:.72rem;color:var(--muted)}td:last-child,th:last-child{text-align:right}.grade{font:bold .8rem var(--mono);color:#a9f2ca}.grade.F,.grade.D{color:#ffc092}.grade-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:1rem 0}.grade-bar{display:grid;gap:.35rem;justify-items:center;font:.75rem var(--mono);color:var(--muted)}.bar-track{display:flex;align-items:flex-end;width:100%;height:4rem;background:#100e14;border-radius:.35rem;overflow:hidden}.bar-fill{width:100%;background:#a9f2ca;transition:height .2s}.grade-bar:nth-child(4) .bar-fill,.grade-bar:nth-child(5) .bar-fill{background:#ffba9e}
+.trace{display:grid;gap:.55rem}.trace-step{display:flex;align-items:center;gap:.7rem;background:#1d1a22;border:1px solid var(--line);border-radius:.5rem;padding:.7rem;opacity:.5;font-size:.85rem}.trace-step.done{color:#c7f0d7;border-color:#567661;opacity:1}.trace-step span{font: .75rem var(--mono);color:var(--accent)}.trace-step b{font-weight:600}.inline-note{border-left:3px solid var(--accent);padding:.7rem .9rem;background:#241d26;border-radius:0 .4rem .4rem 0;margin:.75rem 0;font-size:.85rem;color:var(--muted)}.diskbar{width:100%;height:.65rem;background:#35313b;border-radius:1rem;overflow:hidden}.diskbar div{background:var(--accent);height:100%;min-width:0}.repo-tree{font:.85rem/1.9 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#c4d9ca}.file-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,1fr) 5rem;align-items:center;gap:.65rem;border-bottom:1px solid var(--line);padding:.55rem 0;font:.8rem var(--mono)}.file-row span:first-child{overflow-wrap:anywhere}.file-row span:last-child{text-align:right}.route-grid{display:grid;gap:.5rem}.route-grid button{display:flex;justify-content:space-between;gap:1rem;font-family:var(--mono)}.route-grid button small{color:var(--green)}.route-grid button:last-child small{color:#ff9cad}.review{display:flex;justify-content:space-between;align-items:center;gap:.75rem;border-top:1px solid var(--line);padding:1rem 0;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.lab-footer{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted);margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}.portfolio-callout{border:1px solid #5d4651;border-radius:.8rem;padding:1.1rem;background:#221922;margin-top:1rem}.portfolio-callout p{color:var(--muted)}.error{color:#ffacba;font-size:.85rem}.muted{color:var(--muted);font-size:.82rem}.mobile-only{display:none}
+@media(max-width:800px){.lab-layout{grid-template-columns:1fr}.lab-nav{position:static}.lab-nav #navigation{grid-template-columns:repeat(3,minmax(0,1fr))}.lab-nav .button{justify-self:start}.lab-shell{padding-top:1.2rem}.hero{grid-template-columns:1fr}.lab-nav .nav-progress{display:none}}@media(max-width:520px){.lab-shell{width:calc(100% - 1.15rem)}.lab-nav #navigation{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles,.two{grid-template-columns:1fr}.tile{gap:.6rem}.form-grid{gap:.25rem;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}.form-grid input{padding:.4rem .25rem}.page-heading h1{font-size:2.25rem}.file-row{grid-template-columns:1fr .65fr 4.2rem}.lab-topline{font-size:.74rem}.metric strong{font-size:1.15rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Request flight deck */
+.mode-strip{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.75rem .95rem;border:1px solid #52404d;background:#201a22;border-radius:.65rem;color:var(--muted);font-size:.82rem;margin:0 0 1rem}.mode-strip .pill{flex:none}
+.command-deck{background:linear-gradient(115deg,#261b28,#1a181e 66%);border-color:#6b4559}
+.request-form{display:grid;grid-template-columns:7rem minmax(0,1fr) auto;gap:.6rem;align-items:end}.request-form label,.file-controls label{display:grid;gap:.35rem;color:var(--muted);font-size:.8rem}.request-form button{align-self:end;min-height:2.7rem}
+.route-presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.9rem}.route-presets button{font-family:var(--mono);font-size:.76rem;padding:.45rem .6rem}.route-presets small{color:#a8b4a8;font-size:.7rem}
+.flight-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem}.flight-response details{margin-top:.8rem;color:var(--muted);font-size:.84rem}.flight-response details[open] summary{margin-bottom:.6rem}.flight-response pre{max-height:330px;overflow:auto}.history{display:grid;gap:.3rem;max-height:355px;overflow:auto;margin-bottom:.65rem}.history-row{width:100%;justify-content:flex-start;text-align:left;padding:.55rem;min-width:0}.history-row>span:nth-child(2){min-width:0;display:grid;gap:.12rem;overflow-wrap:anywhere}.history-row small{font-size:.7rem;color:var(--muted);font-weight:400}.status-code{background:#193527;color:#c0f2d2;padding:.32rem;border-radius:.3rem;min-width:2.5rem;text-align:center;font:700 .8rem var(--mono)}.status-code.bad{background:#452b34}
+.panel-title{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem;flex-wrap:wrap}.panel-title p{margin-bottom:0}.waterfall{margin:.7rem 0}.water-row{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 4.2rem;gap:.65rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line);font:.78rem var(--mono)}.water-row label{overflow-wrap:anywhere}.water-track{position:relative;height:1.3rem;overflow:hidden;border:1px solid #4b414d;background:repeating-linear-gradient(90deg,#17151b 0%,#17151b 9.8%,#3a323d 10%,#17151b 10.2%,#17151b 20%);border-radius:.3rem}.water-fill{position:absolute;height:100%;background:linear-gradient(90deg,#b55f91,#ff9bad);border-radius:.25rem}.water-fill.fast{background:#a8ebba}.water-row small{text-align:right}
+.insight-box{margin-top:1rem;border:1px solid #544354;border-radius:.55rem;padding:.9rem;background:#1d181f}.insight-box h3{font-size:1rem}.insight-box .file-controls{margin-bottom:.7rem}.insight-box pre{margin-top:.6rem}.planner-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line);font-size:.8rem}.planner-row span{color:var(--muted)}.planner-row b{overflow-wrap:anywhere}.file-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.6rem;margin:.7rem 0}.file-picker{display:inline-flex;align-items:center;gap:.6rem;flex-wrap:wrap;color:var(--muted);font-size:.8rem;min-width:0}.file-picker input,.grade-import input{padding:.45rem;max-width:100%;cursor:pointer;font-size:.8rem}.grade-import{border-top:1px solid var(--line);margin-top:.7rem;padding-top:.7rem}.grade-import label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:.3rem}
+@media(max-width:850px){.flight-grid{grid-template-columns:1fr}}@media(max-width:520px){.request-form{grid-template-columns:6rem minmax(0,1fr)}.request-form button{grid-column:1/-1}.route-presets button{font-size:.7rem}.water-row{grid-template-columns:6.1rem minmax(0,1fr) 3.6rem;gap:.35rem;font-size:.68rem}.file-controls{grid-template-columns:1fr}.planner-row{grid-template-columns:1fr;gap:.1rem}}
+
+</style>
+
+</head>
+<body>
+<div class="lab-shell">
+<header class="lab-topline"><a href="https://sudip09-sys.github.io/WebProgramming/">← Coursework</a><span>Sudip Sah · Week 14 Friday</span><span class="mode" id="mode">Checking runtime…</span></header>
+<div class="lab-layout"><aside class="lab-nav">
+<a href="#/" class="brand"><span class="lab-symbol">N</span><strong>Node Workshop</strong></a>
+<nav aria-label="Exercises" id="navigation"></nav>
+<div class="nav-progress"><span id="progress-label">0 of 6 exercises reviewed</span><progress id="progress" max="6" value="0"></progress></div>
+<a class="button" href="https://sudip09-sys.github.io/Portfolio/week14-nodejs/">Personal page ↗</a>
+</aside><main class="exercise-workspace" id="workspace" aria-live="polite"><h1>Node Workshop</h1><p>Loading local execution records…</p></main></div>
+<footer class="lab-footer"><span>Sudip Sah · Web Programming</span><a href="https://github.com/sudip09-sys/WebProgramming/tree/main/Week14_NodeJS">Program source ↗</a></footer>
+</div>
+<script>
+// Execution snapshot with verified route status results.
+window.NodeWorkshopData = {
+  "recordedAt": "2026-12-07T19:12:04.487Z",
+  "node": "v24.21.0",
+  "platform": "win32",
+  "routes": {
+    "/": {
+      "status": 200,
+      "type": "text/plain; charset=utf-8",
+      "body": "Welcome",
+      "ms": 12.85
+    },
+    "/time": {
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "body": "{\n  \"time\": \"2026-12-07T19:12:04.481Z\"\n}",
+      "ms": 2.32
+    },
+    "/data": {
+      "status": 200,
+      "type": "application/json; charset=utf-8",
+      "body": "{\n  \"project\": \"Node Workshop\",\n  \"owner\": \"Sudip Sah\",\n  \"course\": \"Web Programming\",\n  \"modules\": [\n    \"http\",\n    \"fs\",\n    \"path\",\n    \"CommonJS\"\n  ],\n  \"purpose\": \"Explore Node.js from the terminal to the web.\"\n}",
+      "ms": 3.06
+    },
+    "/not-found": {
+      "status": 404,
+      "type": "text/plain; charset=utf-8",
+      "body": "Not Found",
+      "ms": 0.69
+    }
+  },
+  "reads": {
+    "sync": [
+      "Start readFileSync",
+      "File contents available",
+      "Next statement can run"
+    ],
+    "asynchronous": [
+      "Start readFile",
+      "Next statement can run",
+      "File contents available"
+    ],
+    "syncMs": 0.909,
+    "asyncMs": 0.813,
+    "bytes": 405,
+    "identical": true
+  },
+  "modules": [
+    {
+      "name": "exports.add = function",
+      "type": "object",
+      "keys": [
+        "add",
+        "multiply"
+      ],
+      "output": 7
+    },
+    {
+      "name": "exports = function",
+      "type": "object",
+      "keys": [],
+      "output": null
+    },
+    {
+      "name": "module.exports = function",
+      "type": "function",
+      "keys": [],
+      "output": 7
+    }
+  ],
+  "files": [
+    {
+      "name": "direct.cjs",
+      "size": 31
+    },
+    {
+      "name": "good.cjs",
+      "size": 61
+    },
+    {
+      "name": "reassigned.cjs",
+      "size": 24
+    }
+  ],
+  "grades": [
+    {
+      "name": "Aarav",
+      "scores": [
+        92,
+        95,
+        97
+      ],
+      "average": 94.67,
+      "grade": "A"
+    },
+    {
+      "name": "Mina",
+      "scores": [
+        82,
+        89,
+        85
+      ],
+      "average": 85.33,
+      "grade": "B"
+    },
+    {
+      "name": "Jisoo",
+      "scores": [
+        75,
+        78,
+        81
+      ],
+      "average": 78,
+      "grade": "C"
+    },
+    {
+      "name": "Noah",
+      "scores": [
+        64,
+        69,
+        66
+      ],
+      "average": 66.33,
+      "grade": "D"
+    },
+    {
+      "name": "Riya",
+      "scores": [
+        50,
+        59,
+        57
+      ],
+      "average": 55.33,
+      "grade": "F"
+    }
+  ],
+  "manifest": {
+    "name": "node-workshop",
+    "version": "1.0.0",
+    "description": "Week 14 Friday Node.js lab",
+    "main": "server.js",
+    "scripts": {
+      "test": "node --test tests/node.test.js",
+      "start": "node server.js",
+      "dev": "node --watch server.js",
+      "record": "node record.js",
+      "grades": "node grades.js",
+      "files": "node exercises/list-files.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "dependencies": {
+      "dotenv": "18.0.10"
+    },
+    "engines": {
+      "node": ">=22"
+    },
+    "private": true
+  },
+  "students": [
+    {
+      "name": "Aarav",
+      "scores": [
+        92,
+        95,
+        97
+      ]
+    },
+    {
+      "name": "Mina",
+      "scores": [
+        82,
+        89,
+        85
+      ]
+    },
+    {
+      "name": "Jisoo",
+      "scores": [
+        75,
+        78,
+        81
+      ]
+    },
+    {
+      "name": "Noah",
+      "scores": [
+        64,
+        69,
+        66
+      ]
+    },
+    {
+      "name": "Riya",
+      "scores": [
+        50,
+        59,
+        57
+      ]
+    }
+  ],
+  "data": {
+    "project": "Node Workshop",
+    "owner": "Sudip Sah",
+    "course": "Web Programming",
+    "modules": [
+      "http",
+      "fs",
+      "path",
+      "CommonJS"
+    ],
+    "purpose": "Explore Node.js from the terminal to the web."
+  },
+  "verification": [
+    {
+      "method": "GET",
+      "path": "/",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/time",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/data",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/delay?ms=120",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/delay?ms=2000",
+      "expected": 400,
+      "status": 400,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/not-found",
+      "expected": 404,
+      "status": 404,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "POST",
+      "path": "/time",
+      "expected": 405,
+      "status": 405,
+      "pass": true,
+      "ms": null
+    }
+  ],
+  "verificationSource": "Local Node integration test pass; individual new route timings are not included in this snapshot.",
+  "dependencyFootprint": null
+};
+
+</script>
+<script>
+(function (root, factory) {
+  const gradeTools = factory();
+  if (typeof module === 'object' && module.exports) module.exports = gradeTools;
+  else root.GradeTools = gradeTools;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  function gradeFor(average) {
+    return average >= 90 ? 'A' : average >= 80 ? 'B' :
+      average >= 70 ? 'C' : average >= 60 ? 'D' : 'F';
+  }
+  function calculateGrades(students) {
+    if (!Array.isArray(students) || students.length !== 5) {
+      throw new Error('Enter exactly five students.');
+    }
+    return students.map((student, i) => {
+      const {name, scores} = student || {};
+      if (typeof name !== 'string' || !name.trim() || name.trim().length > 60 ||
+          !Array.isArray(scores) || scores.length !== 3 ||
+          scores.some(score => typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 100)) {
+        throw new Error('Student ' + (i + 1) + ': enter a name and three scores between 0 and 100.');
+      }
+      const average = scores.reduce((total, score) => total + score, 0) / scores.length;
+      return {name: name.trim(), scores: [...scores], average: Number(average.toFixed(2)), grade: gradeFor(average)};
+    });
+  }
+  return {gradeFor, calculateGrades};
+});
+
+</script>
+<script>
+(function(root,factory){
+  if(typeof module==='object'&&module.exports)module.exports=factory();
+  else root.LabProtocol=factory();
+})(typeof globalThis==='object'?globalThis:this,function(){
+  'use strict';
+  const text='text/plain; charset=utf-8',json='application/json; charset=utf-8';
+  function result(status,body,type=text,extra={}){
+    return {status,headers:{'content-type':type,'cache-control':'no-store','x-content-type-options':'nosniff',...extra},body};
+  }
+  function payload(status,value){return result(status,JSON.stringify(value,null,2),json);}
+  function relativePath(value){
+    if(typeof value!=='string'||!value.startsWith('/')||value.startsWith('//')||/[\\\r\n#]/.test(value)||value.length>250)
+      throw new Error('Enter a local path beginning with /, such as /time.');
+    const url=new URL(value,'http://workshop.local');
+    if(url.origin!=='http://workshop.local')throw new Error('Only workshop paths are allowed.');
+    return url;
+  }
+  async function dispatch(method,path,context){
+    const url=relativePath(path);
+    if(method!=='GET')return result(405,'Method Not Allowed',text,{allow:'GET'});
+    if(url.pathname==='/')return result(200,'Welcome');
+    if(url.pathname==='/time')return payload(200,{time:context.now().toISOString()});
+    if(url.pathname==='/data')return payload(200,await context.loadData());
+    if(url.pathname==='/health')return payload(200,{status:'ok',runtime:context.mode});
+    if(url.pathname==='/delay'){
+      const value=url.searchParams.get('ms')??'500';
+      if(!/^\d{1,4}$/.test(value)||Number(value)>1500)return payload(400,{error:'ms must be an integer from 0 to 1500'});
+      const ms=Number(value);await context.wait(ms);
+      return payload(200,{message:'Async task completed',requestedDelayMs:ms});
+    }
+    return result(404,'Not Found');
+  }
+  function browserContext(data){
+    return {mode:'browser-preview',now:()=>new Date(),loadData:async()=>data,wait:ms=>new Promise(resolve=>setTimeout(resolve,ms))};
+  }
+  const checks=[
+    {method:'GET',path:'/',expected:200},{method:'GET',path:'/time',expected:200},
+    {method:'GET',path:'/data',expected:200},{method:'GET',path:'/health',expected:200},
+    {method:'GET',path:'/delay?ms=120',expected:200},{method:'GET',path:'/delay?ms=2000',expected:400},
+    {method:'GET',path:'/not-found',expected:404},{method:'POST',path:'/time',expected:405}
+  ];
+  return {dispatch,relativePath,browserContext,checks};
+});
+</script>
+<script>
+'use strict';
+// Same route contract in Node and browser modes; only workshop paths are permitted.
+function downloadText(name,content,type='application/json'){
+ const url=URL.createObjectURL(new Blob([content],{type})),link=document.createElement('a');
+ link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function dispatchRequest(method,path){
+ LabProtocol.relativePath(path);const start=performance.now();let response;
+ if(live){const r=await fetch(path,{method,cache:'no-store'});response={status:r.status,headers:Object.fromEntries(r.headers.entries()),body:await r.text()};}
+ else response=await LabProtocol.dispatch(method,path,LabProtocol.browserContext(evidence.data));
+ return {...response,method,path,ms:+(performance.now()-start).toFixed(2),mode:live?'node-http':'browser-preview',time:new Date().toISOString()};
+}
+const statusName=n=>({200:'OK',400:'Bad Request',404:'Not Found',405:'Method Not Allowed',500:'Server Error'}[n]||'Response');
+function renderFlightDeck(){
+ const rev=revision,history=[];let latest=0,busy=false,report=null;
+ root.innerHTML=heading('Request flight deck','Send real HTTP requests when Node is running, or execute the same routing logic locally in the browser.')+
+ '<section class="mode-strip"><span class="pill '+(live?'':'warn')+'">'+(live?'Node http server':'Browser execution')+'</span><span>'+(live?'Connected to the local listening server.':'Local JavaScript preview — not a network request. Timestamp uses your browser clock.')+'</span></section>'+
+ '<section class="panel command-deck"><h2>Request builder</h2><form id="request-form" class="request-form"><label>HTTP method<select id="method"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></label><label>Route<input id="request-path" value="/" maxlength="250" required placeholder="/time"></label><button type="submit" class="primary">Send request</button></form><div class="route-presets">'+[['/','Welcome'],['/time','Clock'],['/data','JSON file'],['/health','Health'],['/delay?ms=750','Async delay'],['/not-found','404']].map(([p,n])=>'<button data-route="'+p+'">GET '+p+' <small>'+n+'</small></button>').join('')+'</div><p id="error" class="error" role="alert"></p></section>'+
+ '<div class="flight-grid"><section class="panel flight-response"><h2>Response inspector</h2><div id="status" class="statline"></div><p class="muted" id="content-type"></p>'+terminal('response body','Send a request to inspect the result.','body')+'<details><summary>Response headers</summary><pre id="headers" class="code"></pre></details></section><section class="panel"><h2>Request log</h2><p class="muted">Newest first. Select a request to inspect it again.</p><div id="history" class="history" role="list"><p>No requests yet.</p></div><button id="clear-log">Clear log</button></section></div>'+
+ '<section class="panel"><div class="panel-title"><div><h2>Async traffic experiment</h2><p>One fast route between two delayed requests. Compare running them one by one against Promise.all.</p></div><span class="pill">Event loop</span></div><div class="actions"><button id="serial">Sequential</button><button id="parallel" class="primary">Concurrent</button></div><div id="race-pending" aria-live="polite" class="muted">Start either run to measure the elapsed time.</div><div id="waterfall" class="waterfall"></div><div id="race-stats" class="statline"></div><p class="inline-note">The delay uses an asynchronous timer in both modes; it does not simulate CPU-heavy synchronous work. A fast request can finish while another request waits.</p></section>'+
+ '<section class="panel"><div class="panel-title"><div><h2>Route verification</h2><p>Run eight checks, including the mandatory routes, 400, 404, and 405. Export your actual results.</p></div><span id="check-summary" class="pill warn">Not run</span></div><div class="actions"><button id="verify" class="primary">Run all 8 checks</button><button id="export-checks" disabled>Download test report</button></div><div id="checks" class="table-wrap"></div></section>'+
+ '<section class="panel"><h2>Run the real server</h2>'+code('npm ci\nnpm test\nnpm start\n# http://localhost:3000/lab/')+'<p>Node uses the native <code>http</code> module and <code>fs/promises</code> to serve the same routes.</p></section>';
+ function active(){return rev===revision;}
+ function resetResponse(body){$('#body').textContent=body;$('#status').innerHTML='';$('#content-type').textContent='';$('#headers').textContent='';}
+ function paintResponse(row){
+  $('#status').innerHTML=metric(row.status,statusName(row.status))+metric(row.ms+' ms',row.mode==='node-http'?'HTTP round trip':'Browser elapsed');
+  $('#content-type').textContent=row.method+' '+row.path+' · '+(row.headers['content-type']||'');
+  $('#body').textContent=row.body;$('#headers').textContent=pretty(row.headers);
+ }
+ function paintHistory(){
+  const box=$('#history');if(!history.length){box.innerHTML='<p>No requests yet.</p>';return;}
+  box.innerHTML=history.map((r,i)=>'<button class="history-row" data-log="'+i+'"><span class="status-code '+(r.status>=400?'bad':'')+'">'+r.status+'</span><span><b>'+e(r.method+' '+r.path)+'</b><small>'+e(r.mode)+' · '+r.ms+' ms</small></span></button>').join('');
+  $('[data-log]').forEach(b=>b.onclick=()=>{paintResponse(history[+b.dataset.log]);$('#error').textContent='';});
+ }
+ function log(row){history.unshift(row);history.splice(15);paintHistory();}
+ async function send(method,path){
+  const id=++latest;resetResponse('Executing '+method+' '+path+'…');$('#error').textContent='';
+  try{const row=await dispatchRequest(method,path);if(!active())return;log(row);if(id===latest)paintResponse(row);}
+  catch(error){if(active()&&id===latest){$('#error').textContent=error.message;resetResponse('Request not sent.');}}
+ }
+ $('#request-form').onsubmit=ev=>{ev.preventDefault();send($('#method').value,$('#request-path').value.trim());};
+ $('[data-route]').forEach(b=>b.onclick=()=>{$('#method').value='GET';$('#request-path').value=b.dataset.route;send('GET',b.dataset.route);});
+ $('#clear-log').onclick=()=>{history.length=0;paintHistory();};
+ const runs={};
+ function setBusy(v){busy=v;['#serial','#parallel','#verify'].forEach(id=>$(id).disabled=v);}
+ async function race(mode){
+  if(busy)return;setBusy(true);$('#race-pending').textContent='Running '+mode+' requests…';$('#waterfall').innerHTML='';$('#race-stats').innerHTML='';
+  const paths=['/delay?ms=800','/time','/delay?ms=350'],start=performance.now(),rows=[];
+  async function one(path,index){const offset=performance.now()-start,row=await dispatchRequest('GET',path);rows.push({index,path,offset,duration:performance.now()-start-offset,status:row.status});if(active())log(row);}
+  try{
+   if(mode==='Concurrent')await Promise.all(paths.map(one));else for(let i=0;i<paths.length;i++)await one(paths[i],i);
+   if(!active())return;const total=performance.now()-start;runs[mode]=total;
+   rows.sort((a,b)=>a.index-b.index);const finishOrder=[...rows].sort((a,b)=>(a.offset+a.duration)-(b.offset+b.duration));
+   $('#waterfall').innerHTML=rows.map(r=>'<div class="water-row"><label>'+e(r.path)+'</label><div class="water-track"><div class="water-fill '+(r.path==='/time'?'fast':'')+'" style="left:'+Math.min(99,100*r.offset/total)+'%;width:'+Math.max(.5,Math.min(100-100*r.offset/total,100*r.duration/total))+'%"></div></div><small>'+r.duration.toFixed(0)+' ms</small></div>').join('');
+   $('#race-pending').textContent=mode+' completion order: '+finishOrder.map(r=>r.path).join(' → ');
+   $('#race-stats').innerHTML=metric(total.toFixed(0)+' ms',mode+' total')+(runs.Sequential&&runs.Concurrent?metric((runs.Sequential/runs.Concurrent).toFixed(2)+'×','Sequential / concurrent'):'');
+  }catch(error){if(active())$('#race-pending').textContent=error.message;}finally{if(active())setBusy(false);}
+ }
+ $('#serial').onclick=()=>race('Sequential');$('#parallel').onclick=()=>race('Concurrent');
+ $('#verify').onclick=async()=>{
+  if(busy)return;setBusy(true);$('#export-checks').disabled=true;report=null;$('#check-summary').textContent='Running…';const rows=[];
+  try{
+   for(const check of LabProtocol.checks){const row=await dispatchRequest(check.method,check.path);rows.push({...check,actual:row.status,passed:row.status===check.expected,ms:row.ms});if(!active())return;log(row);}
+   report={mode:live?'node-http':'browser-preview',executedAt:new Date().toISOString(),checks:rows};
+   const passed=rows.filter(r=>r.passed).length;$('#check-summary').textContent=passed+'/'+rows.length+' passed';$('#check-summary').className='pill '+(passed===rows.length?'':'bad');
+   $('#checks').innerHTML='<table><thead><tr><th>Route</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+e(r.method+' '+r.path)+'</td><td>'+r.expected+'</td><td>'+r.actual+'</td><td><span class="pill '+(r.passed?'':'bad')+'">'+(r.passed?'Pass':'Fail')+'</span></td></tr>').join('')+'</tbody></table>';
+   $('#export-checks').disabled=false;
+  }catch(err){if(active())$('#check-summary').textContent=err.message;}finally{if(active())setBusy(false);}
+ };
+ $('#export-checks').onclick=()=>{if(report)downloadText('node-workshop-checks.json',pretty(report)+'\n');};
+ send('GET','/');
+}
+function addGradeTools(){
+ const section=$('#grade-form');if(!section)return;const rev=revision;
+ section.insertAdjacentHTML('beforeend','<div class="grade-import"><label for="import-students">Load five records from a JSON file</label><input id="import-students" type="file" accept=".json,application/json"><p class="muted">Your file stays on this device. Upload is not required.</p></div>');
+ $('#grade-results').closest('.panel').insertAdjacentHTML('beforeend','<div class="actions"><button id="download-csv">Download CSV</button></div><div class="insight-box"><h3>Next-grade planner</h3><p>How many points would a student need on a retake of their lowest score to reach the next grade?</p><div id="next-grade"></div></div>');
+ function readRows(){const fields=$('#student-inputs input');return Array.from({length:5},(_,i)=>({name:fields[i*4].value,scores:fields.slice(i*4+1,i*4+4).map(v=>v.value===''?NaN:Number(v.value))}));}
+ function report(){
+  try{
+   const calculated=GradeTools.calculateGrades(readRows());
+   $('#next-grade').innerHTML=calculated.map(s=>{const target={B:90,C:80,D:70,F:60}[s.grade],low=Math.min(...s.scores),sum=s.scores.reduce((a,b)=>a+b,0);const message=s.grade==='A'?'Already grade A':(target*3-sum+low)>100?'Not possible with one retake':'Retake lowest score '+low+' → at least '+Math.ceil(target*3-sum+low)+' / 100';return '<div class="planner-row"><b>'+e(s.name)+'</b><span>'+e(message)+'</span></div>';}).join('');
+   $('#download-csv').disabled=false;
+  }catch{$('#next-grade').textContent='Calculate valid student records first.';$('#download-csv').disabled=true;}
+ }
+ section.addEventListener('submit',report);$('#reset').addEventListener('click',report);
+ $('#student-inputs').addEventListener('input',()=>{$('#next-grade').textContent='Calculate again to update the planner.';$('#download-csv').disabled=true;});
+ $('#import-students').onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  try{if(f.size>100000)throw Error('Use a JSON file smaller than 100 KB.');const parsed=JSON.parse(await f.text());GradeTools.calculateGrades(parsed);if(revision!==rev)return;
+   const fields=$('#student-inputs input');parsed.forEach((s,i)=>{fields[i*4].value=s.name;s.scores.forEach((score,j)=>fields[i*4+j+1].value=score);});$('#grade-form').requestSubmit();
+  }catch(error){if(revision===rev)$('#grade-error').textContent=error.message;}
+ };
+ $('#download-csv').onclick=()=>{const rows=GradeTools.calculateGrades(readRows());const cell=value=>'"'+String(value).replace(/^[=+\-@\t\r]/,"'</body>").replace(/"/g,'""')+'"';downloadText('grades.csv','Name,Score 1,Score 2,Score 3,Average,Grade\r\n'+rows.map(r=>[r.name,...r.scores,r.average,r.grade].map(cell).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8');};
+ report();
+}
+function renderFileLab(){
+ const rev=revision;let files=evidence.files,source=live?'Node fixture directory':'Recorded Node fixture directory';
+ root.innerHTML=heading('File system explorer','Analyze a real directory with Node, or inspect selected files locally using the browser File API.')+
+ '<section class="panel"><div class="panel-title"><div><h2>Directory scanner</h2><p>Inspect the module fixtures or select files from your own computer. No uploads.</p></div><span id="source" class="pill"></span></div><div class="actions"><button class="primary" id="scan">Scan fixture directory</button><label class="file-picker">Choose local files<input id="local-files" type="file" multiple></label></div><div class="file-controls"><label>Search<input id="file-search" placeholder="Filter by name or extension"></label><label>Sort<select id="sort" aria-label="Sort files"><option value="name">Name</option><option value="size">Largest first</option></select></label></div><div id="file-stats" class="statline"></div><div id="files"></div><div id="file-error" class="error" role="alert"></div><div class="actions"><button id="file-export">Export scan.json</button></div></section>'+
+ '<section class="panel"><h2>File extensions</h2><div id="file-types" class="trace"></div></section><section class="panel"><h2>Node CLI</h2>'+terminal('list-files.js','$ node exercises/list-files.js\n$ node exercises/list-files.js exercises/modules')+code("const entries = await fs.readdir(directory, {withFileTypes: true});\nconst stat = await fs.stat(path.join(directory, entry.name));")+'<p>Node can read a real directory. The browser only sees files selected explicitly by the user.</p></section>';
+ const format=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB';
+ function paint(){
+  $('#source').textContent=source;const q=$('#file-search').value.toLowerCase(),subset=files.filter(f=>f.name.toLowerCase().includes(q)).sort($('#sort').value==='size'?(a,b)=>b.size-a.size:(a,b)=>a.name.localeCompare(b.name));
+  const total=subset.reduce((s,f)=>s+f.size,0),largest=subset.reduce((a,f)=>Math.max(a,f.size),0);
+  $('#file-stats').innerHTML=metric(subset.length,'Files matching')+metric(format(total),'Total size')+metric(format(largest),'Largest file');
+  $('#files').innerHTML=subset.length?subset.slice(0,100).map(f=>'<div class="file-row"><span>'+e(f.name)+'</span><div class="diskbar"><div style="width:'+(largest?f.size/largest*100:0)+'%"></div></div><span>'+format(f.size)+'</span></div>').join('')+(subset.length>100?'<p>First 100 of '+subset.length+' matches shown. Export includes all.</p>':''):'<p>No matching files.</p>';
+  const groups=new Map();subset.forEach(f=>{const i=f.name.lastIndexOf('.'),k=i>0?f.name.slice(i).toLowerCase():'No extension',v=groups.get(k)||{count:0,bytes:0};v.count++;v.bytes+=f.size;groups.set(k,v);});
+  $('#file-types').innerHTML=[...groups].sort((a,b)=>b[1].bytes-a[1].bytes).slice(0,20).map(([k,v])=>'<div class="trace-step done"><b>'+e(k)+'</b><span>'+v.count+' files · '+format(v.bytes)+'</span></div>').join('')||'<p>No files selected.</p>';
+ }
+ $('#file-search').oninput=paint;$('#sort').onchange=paint;
+ $('#scan').onclick=async()=>{try{const data=await nodeData('/api/files',evidence.files);if(rev!==revision)return;files=data;source=live?'Node fixture directory':'Recorded Node fixture directory';$('#file-error').textContent='';paint();}catch(err){if(rev===revision)$('#file-error').textContent=err.message;}};
+ $('#local-files').onchange=ev=>{files=Array.from(ev.target.files).slice(0,1000).map(f=>({name:f.name,size:f.size}));source='Local browser files';$('#file-error').textContent=ev.target.files.length>1000?'First 1,000 selected files included.':'';paint();};
+ $('#file-export').onclick=()=>downloadText('file-scan.json',pretty({source,files,totalBytes:files.reduce((n,f)=>n+f.size,0)})+'\n');paint();
+}
+function addModuleSandbox(){
+ const panel=$('#variants').closest('.panel'),rev=revision;
+ panel.insertAdjacentHTML('beforeend','<div class="insight-box"><h3>Try your own operands</h3><div class="file-controls"><label>A<input type="number" id="operand-a" value="3" min="-100000" max="100000"></label><label>B<input type="number" id="operand-b" value="4" min="-100000" max="100000"></label></div><button id="run-operands" class="primary">Run module call</button><pre class="code" id="operand-result" aria-live="polite">3 + 4 = 7</pre><p class="muted">'+(live?'Node calls the actual CommonJS fixtures.':'The browser executes an equivalent JavaScript alias model; Node require() itself is not available.')+'</p></div>');
+ $('#run-operands').onclick=async()=>{
+  const a=Number($('#operand-a').value),b=Number($('#operand-b').value);if(!$('#operand-a').value||!$('#operand-b').value||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>100000||Math.abs(b)>100000){$('#operand-result').textContent='Use numbers within ±100000.';return;}
+  try{
+   let outputs;
+   if(live){const r=await nodeData('/api/modules?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b),null);outputs=r.map(x=>x.output);}
+   else{const good={exports:{}};let alias=good.exports;alias.add=(x,y)=>x+y;const bad={exports:{}};let reassigned=bad.exports;reassigned=(x,y)=>x+y;const direct={exports:(x,y)=>x+y};outputs=[good.exports.add(a,b),bad.exports.add?.(a,b)??null,direct.exports(a,b)];}
+   if(revision!==rev)return;$('#operand-result').textContent='exports.add: '+outputs[0]+'\nexports reassigned: '+(outputs[1]===null?'No exported function':outputs[1])+'\nmodule.exports: '+outputs[2];
+  }catch(err){if(revision===rev)$('#operand-result').textContent=err.message;}
+ };
+}
+function addDependencyMeasurement(){
+ const point=$('#dependency-stats').closest('.panel'),rev=revision;
+ point.insertAdjacentHTML('beforeend','<div class="insight-box"><h3>Dependency footprint</h3><p>Node can measure the actual bytes and file count of the installed node_modules directory.</p><div id="footprint" class="statline"></div><button id="measure-deps">Refresh measurement</button><p class="muted" id="footprint-mode"></p></div>');
+ function paint(f){
+  if(!f){$('#footprint').innerHTML=metric('—','Generated files')+metric('—','Installed bytes');$('#footprint-mode').textContent='Run npm run record on your machine to capture installed dependency size, or start the Node server for a live measurement.';return;}
+  $('#footprint').innerHTML=metric(f.files.toLocaleString(),'Generated files')+metric((f.bytes/1024).toFixed(1)+' KB','Installed bytes');$('#footprint-mode').textContent=live?'Live Node filesystem measurement':'Recorded Node filesystem measurement. A different computer may have a different footprint.';
+ }
+ paint(evidence.dependencyFootprint);
+ async function refresh(){try{const next=await nodeData('/api/dependencies',evidence.dependencyFootprint);if(rev===revision)paint(next);}catch(err){if(rev===revision)$('#footprint-mode').textContent=err.message;}}
+ $('#measure-deps').onclick=refresh;if(live)refresh();
+}
+
+</script>
+<script>
+'use strict';
+const $ = (q,root=document)=>root.querySelector(q);
+const $ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+const root=$('#workspace'), nav=$('#navigation');
+const e=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const pretty=value=>JSON.stringify(value,null,2);
+const tasks=[
+ ['server','HTTP server','HTTP','Request a route and inspect the full response.'],
+ ['grades','Grade calculator','A+','Five students, three scores, a terminal-ready grade report.'],
+ ['reads','File reading','I/O','See exactly when synchronous and asynchronous reads return.'],
+ ['modules','CommonJS exports','{}','Trace what require() actually receives.'],
+ ['files','Directory scanner','FS','Inspect real file sizes and sort the results.'],
+ ['dependencies','Dependency hygiene','npm','Compare a clean project with an oversized repository.']
+];
+let evidence,students,live=false,revision=0,reviewed=new Set();
+try {reviewed=new Set(JSON.parse(localStorage.getItem('node-workshop-reviewed')||'[]'));}catch{}
+const heading=(title,desc)=>'<header class="page-heading"><a class="eyebrow" href="#/">← Workshop</a><h1>'+e(title)+'</h1><p>'+e(desc)+'</p></header>';
+const terminal=(title,text,id='')=>'<div class="terminal"><div class="term-head"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>'+e(title)+'</div><pre'+(id?' id="'+id+'"':'')+'>'+e(text)+'</pre></div>';
+const metric=(v,label)=>'<div class="metric"><strong>'+e(v)+'</strong><small>'+e(label)+'</small></div>';
+const code=text=>'<pre class="code">'+e(text)+'</pre>';
+const mark=()=>live?'Live Node.js server':'Recorded Node.js execution';
+const portfolio='<div class="portfolio-callout"><h2>Node.js on my personal page</h2><p>Runtime details and real request results from this project, integrated with my portfolio.</p><a class="button" href="https://sudip09-sys.github.io/Portfolio/week14-nodejs/">Open personal page ↗</a></div>';
+function updateNav(id){
+ nav.innerHTML='<a href="#/"'+(!id?' aria-current="page"':'')+'><small>00</small>Overview</a>'+tasks.map((t,i)=>'<a href="#/'+t[0]+'"'+(id===t[0]?' aria-current="page"':'')+'><small>0'+(i+1)+'</small>'+e(t[1])+(reviewed.has(t[0])?'<span class="mark">✓</span>':'')+'</a>').join('');
+ const count=tasks.filter(t=>reviewed.has(t[0])).length;
+ $('#progress-label').textContent=count+' of 6 exercises reviewed';$('#progress').value=count;
+}
+function review(id){root.insertAdjacentHTML('beforeend','<div class="review"><span>Review the code and try the controls before marking this exercise.</span><button id="review">'+(reviewed.has(id)?'✓ Reviewed — undo':'Mark reviewed')+'</button></div>');
+ $('#review').onclick=()=>{reviewed.has(id)?reviewed.delete(id):reviewed.add(id);try{localStorage.setItem('node-workshop-reviewed',JSON.stringify([...reviewed]));}catch{}$('#review').textContent=reviewed.has(id)?'✓ Reviewed — undo':'Mark reviewed';updateNav(id);};
+}
+async function nodeData(api,snapshot){if(!live)return snapshot;const res=await fetch(api,{cache:'no-store'});if(!res.ok)throw Error('Server returned '+res.status);return res.json();}
+function errorText(error,id){const el=$(id);if(el)el.textContent=error.message;}
+function showHome(){
+ root.innerHTML='<section class="hero"><div><p class="eyebrow">Web Programming / Node.js</p><h1>Beyond the <span>browser.</span></h1><p>Six practical Node.js tools. Launch a request, compare concurrent traffic, process grades and inspect real file metadata.</p><div class="actions"><a class="button primary" href="#/server">Launch request flight deck</a><a class="button" href="#/grades">Calculate grades</a></div></div>'+terminal('node-workshop / runtime','$ node --version\n'+evidence.node+'\n$ npm test\nNode.js checks available\n$ npm start\nGET /       → '+evidence.routes['/'].status+'\nGET /data   → '+evidence.routes['/data'].status+'\nGET /other  → '+evidence.routes['/not-found'].status)+'</section><h2 class="section-label">Choose an exercise</h2><div class="tiles">'+tasks.map(t=>'<a class="tile" href="#/'+t[0]+'"><span class="glyph">'+e(t[2])+'</span><div><b>'+e(t[1])+'</b><p>'+e(t[3])+'</p></div><span class="arrow">↗</span></a>').join('')+'</div>'+portfolio+'<section class="panel" style="margin-top:1rem"><h2>Run on your computer</h2><p>Install Node.js, open the project folder, and use the commands below. On GitHub Pages, the routing logic executes in your browser and recorded Node measurements are labeled. All tools are usable without a public backend.</p>'+code('npm ci\nnpm test\nnpm run record\nnpm start\n# Open http://localhost:3000/lab/')+'<p>Recorded: '+e(new Date(evidence.recordedAt).toLocaleString())+'</p></section>';
+}
+function showServer(){renderFlightDeck();}
+function showGrades(){
+ root.innerHTML=heading('Student grade calculator','Edit five fictional student records, then calculate, inspect, and export the same JSON format as the Node CLI.')+'<div class="two"><section class="panel"><h2>Student records</h2><form id="grade-form"><div class="form-grid" id="student-inputs"></div><div class="actions"><button class="primary" type="submit">Calculate grades</button><button type="button" id="reset">Reset</button></div><p id="grade-error" class="error" role="alert"></p></form></section><section class="panel"><h2>Class distribution</h2><div id="class-stats" class="statline"></div><div id="distribution" class="grade-bars"></div><p>A ≥ 90 · B ≥ 80 · C ≥ 70 · D ≥ 60 · F &lt; 60</p><button id="download" disabled>Download grades.json</button></section></div><section class="panel"><h2>Calculated results</h2><div class="table-wrap"><table><thead><tr><th>Name</th><th>Scores</th><th>Average</th><th>Grade</th></tr></thead><tbody id="grade-results"></tbody></table></div><div class="actions"><button id="json-toggle">Show JSON</button></div><pre class="code" id="grade-json" hidden></pre></section><section class="panel"><h2>Terminal version</h2>'+terminal('grades.js','$ node grades.js\nReads students.json → calculates averages → writes grades.json\nPrints a formatted console table.')+'<p>The browser and CLI use the same calculation function. The CLI writes grades.json to disk; the browser downloads it.</p></section>';
+ let results=null;
+ function inputRows(){const labels=['Name','Score 1','Score 2','Score 3'];$('#student-inputs').innerHTML=labels.map(x=>'<label>'+x+'</label>').join('')+students.map((s,i)=>'<input required aria-label="Student '+(i+1)+' name" maxlength="60" value="'+e(s.name)+'">'+s.scores.map((v,k)=>'<input type="number" required min="0" max="100" step="any" aria-label="Student '+(i+1)+' score '+(k+1)+'" value="'+e(v)+'">').join('')).join('');}
+ function calculate(){try{
+ const values=$('#student-inputs input');const data=Array.from({length:5},(_,i)=>({name:values[i*4].value,scores:values.slice(i*4+1,i*4+4).map(x=>x.value===''?NaN:Number(x.value))}));results=GradeTools.calculateGrades(data);
+ $('#grade-error').textContent='';$('#grade-results').innerHTML=results.map(r=>'<tr><td>'+e(r.name)+'</td><td>'+e(r.scores.join(' / '))+'</td><td>'+r.average.toFixed(2)+'</td><td class="grade '+r.grade+'">'+r.grade+'</td></tr>').join('');
+ $('#class-stats').innerHTML=metric((results.reduce((s,r)=>s+r.average,0)/5).toFixed(1),'Class average')+metric(results.filter(r=>r.grade!=='F').length+'/5','Passing');
+ $('#distribution').innerHTML=['A','B','C','D','F'].map(g=>{const count=results.filter(r=>r.grade===g).length;return '<div class="grade-bar"><b>'+count+'</b><div class="bar-track"><div class="bar-fill" style="height:'+(count/5*100)+'%"></div></div>'+g+'</div>';}).join('');
+ $('#grade-json').textContent=pretty(results);$('#download').disabled=false;
+ }catch(error){results=null;$('#grade-error').textContent=error.message;$('#download').disabled=true;$('#grade-results').innerHTML='';$('#grade-json').textContent='';$('#class-stats').innerHTML='';$('#distribution').innerHTML='';}}
+ inputRows();calculate();$('#grade-form').onsubmit=ev=>{ev.preventDefault();calculate();};
+ $('#reset').onclick=()=>{inputRows();calculate();};
+ $('#student-inputs').addEventListener('input',()=>{$('#download').disabled=true;$('#grade-error').textContent='Scores changed. Calculate again to update the report.';});
+ $('#json-toggle').onclick=()=>{const p=$('#grade-json');p.hidden=!p.hidden;$('#json-toggle').textContent=p.hidden?'Show JSON':'Hide JSON';};
+ $('#download').onclick=()=>{if(!results)return;const url=URL.createObjectURL(new Blob([pretty(results)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='grades.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+}
+function showReads(){
+ root.innerHTML=heading('Blocking vs non-blocking','Compare two actual Node file reads. The important difference is execution order, not which has a lower measured time.')+'<section class="panel"><div class="actions"><button class="primary" id="run-reads">Run comparison</button><button id="step">Next step</button></div><p class="muted">'+mark()+' · The stepper replays the captured event order.</p><div class="two"><div><h2>readFileSync</h2><div id="sync" class="trace"></div></div><div><h2>readFile / promises</h2><div id="async" class="trace"></div></div></div><div id="read-stats" class="statline"></div><p id="read-error" role="alert" class="error"></p></section><section class="panel"><h2>What changes?</h2><div class="two">'+code("const text = fs.readFileSync(file, 'utf8');\nconsole.log('Next statement');")+code("const task = fs.promises.readFile(file, 'utf8');\nconsole.log('Next statement');\nconst text = await task;")+'</div><p id="conclusion" class="inline-note">Sync blocks until the file is read. Async starts the operation and lets the next statement run while I/O is pending.</p></section>';
+ let result=evidence.reads,step=0;
+ function paint(){if(!$('#sync'))return;for(const [id,arr] of [['#sync',result.sync],['#async',result.asynchronous]])$(id).innerHTML=arr.map((s,i)=>'<div class="trace-step '+(i<step?'done':'')+'"><span>0'+(i+1)+'</span><b>'+e(s)+'</b></div>').join('');$('#step').disabled=step===3;$('#read-stats').innerHTML=metric(result.bytes,'Bytes read each way')+metric(result.syncMs+' ms','Sync elapsed')+metric(result.asyncMs+' ms','Async elapsed')+metric(result.identical?'Yes':'No','Identical contents');}
+ function advance(){step=Math.min(3,step+1);paint();}
+ $('#step').onclick=advance;$('#run-reads').onclick=async()=>{const rev=revision;try{result=await nodeData('/api/read-modes',evidence.reads);if(rev!==revision)return;step=1;paint();}catch(error){if(rev===revision)errorText(error,'#read-error');}};paint();
+}
+function showModules(){
+ root.innerHTML=heading('CommonJS export inspector','Choose a real module example to see what Node returns from require().')+'<div class="two"><section class="panel"><h2>Module variants</h2><div class="route-grid" id="variants"><button data-mod="0">exports.add = …</button><button data-mod="1">exports = …</button><button data-mod="2">module.exports = …</button></div><p class="muted">'+mark()+'</p></section><section class="panel"><h2>Imported value</h2><div id="mod-stats" class="statline"></div>'+terminal('require() output','','mod-result')+'<p id="mod-note"></p><p id="mod-error" role="alert" class="error"></p></section></div><section class="panel"><h2>Source code</h2><div id="mod-code"></div><div class="inline-note">Initially exports is a reference to module.exports. Adding properties changes the same object; reassigning exports only changes the local variable.</div></section>';
+ let rows=evidence.modules,selected=0;
+ const examples=["exports.add = (a,b) => a+b;\nexports.multiply = (a,b) => a*b;","exports = (a,b) => a+b;","module.exports = (a,b) => a+b;"];
+ const notes=['The exported object has two functions. require(...).add(3,4) returns 7.','The alias is reassigned. The original exported object stays empty.','The exported value itself becomes a function. require(...)(3,4) returns 7.'];
+ function paint(){const r=rows[selected];$('[data-mod]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.mod)===selected));$('#mod-stats').innerHTML=metric(r.type,'Type of import')+metric(r.keys.length,'Enumerable keys');$('#mod-result').textContent=pretty({type:r.type,keys:r.keys,callResult:r.output});$('#mod-note').textContent=notes[selected];$('#mod-code').innerHTML=code(examples[selected]);}
+ $('[data-mod]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mod);paint();});paint();
+ const rev=revision;nodeData('/api/modules',rows).then(x=>{if(rev===revision){rows=x;paint();}}).catch(err=>{if(rev===revision)errorText(err,'#mod-error');});
+}
+function showFiles(){renderFileLab();}
+function showDependencies(){
+ root.innerHTML=heading('Repository hygiene','Decide what belongs in Git and see how the repository remains portable and reproducible.')+'<section class="panel"><div class="actions"><button id="clean" class="selected">Clean repository</button><button id="bloated">Include node_modules</button></div><div class="two"><div class="result"><pre id="repo-tree" class="repo-tree"></pre></div><div><div id="dependency-stats" class="statline"></div><p id="repo-note" class="inline-note"></p></div></div><h2>Actual package.json</h2>'+code(pretty(evidence.manifest))+'</section><section class="panel"><h2>Files to ignore</h2>'+code('node_modules/\n.env\n*.log')+'<p>Installed dependencies are regenerated using npm ci and package-lock.json. Keep .env private and share only .env.example with placeholders.</p><h2>Recreate the environment</h2>'+terminal('npm','$ npm ci\nInstalls locked dependency versions\n$ npm start\nRuns node server.js')+'</section>';
+ function paint(bloated){$('#clean').classList.toggle('selected',!bloated);$('#bloated').classList.toggle('selected',bloated);$('#repo-tree').textContent='node-workshop/\n├── package.json\n├── package-lock.json\n├── server.js\n├── exercises/\n├── .env.example\n└── .gitignore'+(bloated?'\n    + node_modules/ (installed packages)':'\n    node_modules/ excluded');$('#dependency-stats').innerHTML=metric(bloated?'Yes':'No','Tracked generated files')+metric(Object.keys(evidence.manifest.dependencies||{}).length,'Direct dependencies');$('#repo-note').textContent=bloated?'Unnecessary dependency copies grow the repo and may include platform-specific files.':'Commit source and lockfile; install dependencies on each machine.';}$('#clean').onclick=()=>paint(false);$('#bloated').onclick=()=>paint(true);paint(false);
+}
+function render(){
+ ++revision;const id=location.hash.replace(/^#\/?/,'').split('/')[0];
+ updateNav(id);const views={server:showServer,grades:()=>{showGrades();addGradeTools();},reads:showReads,modules:()=>{showModules();addModuleSandbox();},files:showFiles,dependencies:()=>{showDependencies();addDependencyMeasurement();}};if(views[id]){views[id]();review(id);}else showHome();window.scrollTo(0,0);
+}
+async function boot(){
+ try{
+ if(window.NodeWorkshopData){evidence=window.NodeWorkshopData;students=evidence.students;}else{const [ev,st]=await Promise.all([fetch('evidence.json'),fetch('students.json')]);if(!ev.ok||!st.ok)throw Error('Could not load project data');evidence=await ev.json();students=await st.json();}
+ if(location.pathname==='/lab/'||location.pathname==='/lab/index.html')try{const response=await fetch('/api/runtime');if(response.ok&&response.headers.get('content-type')?.includes('application/json'))live=(await response.json()).mode==='live';}catch{}
+ $('#mode').textContent=live?'Live Node server':'Browser preview';$('#mode').classList.toggle('live',live);
+ render();window.addEventListener('hashchange',render);
+ }catch(error){root.textContent=error.message;}
+}
+boot();
+
+</script>
+</body></html>

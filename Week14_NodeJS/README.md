@@ -53,3 +53,7 @@ node exercises/optional/json-stats.js grades.json
 ## Flight deck upgrades
 
 The shared route contract adds GET /health, bounded GET /delay?ms=750, validation (400), not found (404) and method rejection (405). Compare concurrent and sequential requests, run eight route checks, and export JSON reports. The grade exercise supports import, CSV export and a next-grade planner. The directory scanner supports local file selection and report export. Dependency measurement is available through the running Node server or after generating a fresh capture using npm run record. The generated runtime-data.js enables offline HTML access.
+
+## Offline preview
+
+Download offline.html from this folder and open it directly in a desktop browser. It includes styles, scripts, and snapshot data in one file. Browser requests execute the shared route logic locally; run npm start for a real Node HTTP server.
