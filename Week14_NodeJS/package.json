@@ -1,0 +1,25 @@
+{
+  "name": "node-workshop",
+  "version": "1.0.0",
+  "description": "Week 14 Friday Node.js lab",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test tests/node.test.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "record": "node record.js",
+    "grades": "node grades.js",
+    "files": "node exercises/list-files.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "18.0.10"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "private": true
+}

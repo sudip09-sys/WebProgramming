@@ -1,0 +1,12 @@
+{
+  "project": "Node Workshop",
+  "owner": "Sudip Sah",
+  "course": "Web Programming",
+  "modules": [
+    "http",
+    "fs",
+    "path",
+    "CommonJS"
+  ],
+  "purpose": "Explore Node.js from the terminal to the web."
+}
