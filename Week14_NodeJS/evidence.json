@@ -157,5 +157,127 @@
       "node": ">=22"
     },
     "private": true
-  }
+  },
+  "students": [
+    {
+      "name": "Aarav",
+      "scores": [
+        92,
+        95,
+        97
+      ]
+    },
+    {
+      "name": "Mina",
+      "scores": [
+        82,
+        89,
+        85
+      ]
+    },
+    {
+      "name": "Jisoo",
+      "scores": [
+        75,
+        78,
+        81
+      ]
+    },
+    {
+      "name": "Noah",
+      "scores": [
+        64,
+        69,
+        66
+      ]
+    },
+    {
+      "name": "Riya",
+      "scores": [
+        50,
+        59,
+        57
+      ]
+    }
+  ],
+  "data": {
+    "project": "Node Workshop",
+    "owner": "Sudip Sah",
+    "course": "Web Programming",
+    "modules": [
+      "http",
+      "fs",
+      "path",
+      "CommonJS"
+    ],
+    "purpose": "Explore Node.js from the terminal to the web."
+  },
+  "verification": [
+    {
+      "method": "GET",
+      "path": "/",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/time",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/data",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/delay?ms=120",
+      "expected": 200,
+      "status": 200,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/delay?ms=2000",
+      "expected": 400,
+      "status": 400,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "GET",
+      "path": "/not-found",
+      "expected": 404,
+      "status": 404,
+      "pass": true,
+      "ms": null
+    },
+    {
+      "method": "POST",
+      "path": "/time",
+      "expected": 405,
+      "status": 405,
+      "pass": true,
+      "ms": null
+    }
+  ],
+  "verificationSource": "Local Node integration test pass; individual new route timings are not included in this snapshot.",
+  "dependencyFootprint": null
 }

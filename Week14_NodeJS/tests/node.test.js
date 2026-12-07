@@ -48,3 +48,29 @@ test('HTTP lab and guarded static routes',async()=>{
     r=await fetch(base+'/lab/');assert.equal(r.status,200);
   } finally {await new Promise(resolve=>server.close(resolve));}
 });
+
+const {dispatch,browserContext,checks,relativePath}=require('../shared/http-contract');
+const {directoryFootprint}=require('../exercises/dependency-size');
+test('browser route contract passes every required and added route',async()=>{
+ const ctx=browserContext({owner:'Sudip Sah'});
+ for(const c of checks)assert.equal((await dispatch(c.method,c.path,ctx)).status,c.expected,c.path);
+ const first=JSON.parse((await dispatch('GET','/time',ctx)).body).time;
+ await new Promise(r=>setTimeout(r,20));
+ assert.notEqual(first,JSON.parse((await dispatch('GET','/time',ctx)).body).time);
+ assert.throws(()=>relativePath('//example.com'));assert.throws(()=>relativePath('https://example.com'));
+ assert.throws(()=>relativePath('/\\example.com'));
+});
+test('live Node extra routes, non-blocking delay, operands and footprint',async()=>{
+ const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const base='http://127.0.0.1:'+server.address().port;
+ try{
+  for(const c of checks){const r=await fetch(base+c.path,{method:c.method});assert.equal(r.status,c.expected,c.path);await r.text();}
+  const order=[];await Promise.all([
+    fetch(base+'/delay?ms=250').then(r=>r.text()).then(()=>order.push('slow')),
+    fetch(base+'/time').then(r=>r.text()).then(()=>order.push('fast'))
+  ]);assert.deepEqual(order,['fast','slow']);
+  assert.deepEqual((await (await fetch(base+'/api/modules?a=20&b=-3')).json()).map(x=>x.output),[17,null,17]);
+  const dep=await (await fetch(base+'/api/dependencies')).json();assert.ok(dep.files>0&&dep.bytes>0);
+  assert.deepEqual(dep,await directoryFootprint(path.join(__dirname,'../node_modules')));
+ }finally{await new Promise(resolve=>server.close(resolve));}
+});
