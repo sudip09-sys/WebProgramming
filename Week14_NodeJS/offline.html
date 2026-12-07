@@ -435,7 +435,7 @@ function renderFlightDeck(){
  function paintHistory(){
   const box=$('#history');if(!history.length){box.innerHTML='<p>No requests yet.</p>';return;}
   box.innerHTML=history.map((r,i)=>'<button class="history-row" data-log="'+i+'"><span class="status-code '+(r.status>=400?'bad':'')+'">'+r.status+'</span><span><b>'+e(r.method+' '+r.path)+'</b><small>'+e(r.mode)+' · '+r.ms+' ms</small></span></button>').join('');
-  $('[data-log]').forEach(b=>b.onclick=()=>{paintResponse(history[+b.dataset.log]);$('#error').textContent='';});
+  $$('[data-log]').forEach(b=>b.onclick=()=>{paintResponse(history[+b.dataset.log]);$('#error').textContent='';});
  }
  function log(row){history.unshift(row);history.splice(15);paintHistory();}
  async function send(method,path){
@@ -444,7 +444,7 @@ function renderFlightDeck(){
   catch(error){if(active()&&id===latest){$('#error').textContent=error.message;resetResponse('Request not sent.');}}
  }
  $('#request-form').onsubmit=ev=>{ev.preventDefault();send($('#method').value,$('#request-path').value.trim());};
- $('[data-route]').forEach(b=>b.onclick=()=>{$('#method').value='GET';$('#request-path').value=b.dataset.route;send('GET',b.dataset.route);});
+ $$('[data-route]').forEach(b=>b.onclick=()=>{$('#method').value='GET';$('#request-path').value=b.dataset.route;send('GET',b.dataset.route);});
  $('#clear-log').onclick=()=>{history.length=0;paintHistory();};
  const runs={};
  function setBusy(v){busy=v;['#serial','#parallel','#verify'].forEach(id=>$(id).disabled=v);}
@@ -479,7 +479,7 @@ function addGradeTools(){
  const section=$('#grade-form');if(!section)return;const rev=revision;
  section.insertAdjacentHTML('beforeend','<div class="grade-import"><label for="import-students">Load five records from a JSON file</label><input id="import-students" type="file" accept=".json,application/json"><p class="muted">Your file stays on this device. Upload is not required.</p></div>');
  $('#grade-results').closest('.panel').insertAdjacentHTML('beforeend','<div class="actions"><button id="download-csv">Download CSV</button></div><div class="insight-box"><h3>Next-grade planner</h3><p>How many points would a student need on a retake of their lowest score to reach the next grade?</p><div id="next-grade"></div></div>');
- function readRows(){const fields=$('#student-inputs input');return Array.from({length:5},(_,i)=>({name:fields[i*4].value,scores:fields.slice(i*4+1,i*4+4).map(v=>v.value===''?NaN:Number(v.value))}));}
+ function readRows(){const fields=$$('#student-inputs input');return Array.from({length:5},(_,i)=>({name:fields[i*4].value,scores:fields.slice(i*4+1,i*4+4).map(v=>v.value===''?NaN:Number(v.value))}));}
  function report(){
   try{
    const calculated=GradeTools.calculateGrades(readRows());
@@ -492,10 +492,10 @@ function addGradeTools(){
  $('#import-students').onchange=async ev=>{
   const f=ev.target.files[0];if(!f)return;
   try{if(f.size>100000)throw Error('Use a JSON file smaller than 100 KB.');const parsed=JSON.parse(await f.text());GradeTools.calculateGrades(parsed);if(revision!==rev)return;
-   const fields=$('#student-inputs input');parsed.forEach((s,i)=>{fields[i*4].value=s.name;s.scores.forEach((score,j)=>fields[i*4+j+1].value=score);});$('#grade-form').requestSubmit();
+   const fields=$$('#student-inputs input');parsed.forEach((s,i)=>{fields[i*4].value=s.name;s.scores.forEach((score,j)=>fields[i*4+j+1].value=score);});$('#grade-form').requestSubmit();
   }catch(error){if(revision===rev)$('#grade-error').textContent=error.message;}
  };
- $('#download-csv').onclick=()=>{const rows=GradeTools.calculateGrades(readRows());const cell=value=>'"'+String(value).replace(/^[=+\-@\t\r]/,"'</body>").replace(/"/g,'""')+'"';downloadText('grades.csv','Name,Score 1,Score 2,Score 3,Average,Grade\r\n'+rows.map(r=>[r.name,...r.scores,r.average,r.grade].map(cell).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8');};
+ $('#download-csv').onclick=()=>{const rows=GradeTools.calculateGrades(readRows());const cell=value=>'"'+String(value).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';downloadText('grades.csv','Name,Score 1,Score 2,Score 3,Average,Grade\r\n'+rows.map(r=>[r.name,...r.scores,r.average,r.grade].map(cell).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8');};
  report();
 }
 function renderFileLab(){
@@ -546,7 +546,7 @@ function addDependencyMeasurement(){
 <script>
 'use strict';
 const $ = (q,root=document)=>root.querySelector(q);
-const $ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
 const root=$('#workspace'), nav=$('#navigation');
 const e=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const pretty=value=>JSON.stringify(value,null,2);
@@ -585,7 +585,7 @@ function showGrades(){
  let results=null;
  function inputRows(){const labels=['Name','Score 1','Score 2','Score 3'];$('#student-inputs').innerHTML=labels.map(x=>'<label>'+x+'</label>').join('')+students.map((s,i)=>'<input required aria-label="Student '+(i+1)+' name" maxlength="60" value="'+e(s.name)+'">'+s.scores.map((v,k)=>'<input type="number" required min="0" max="100" step="any" aria-label="Student '+(i+1)+' score '+(k+1)+'" value="'+e(v)+'">').join('')).join('');}
  function calculate(){try{
- const values=$('#student-inputs input');const data=Array.from({length:5},(_,i)=>({name:values[i*4].value,scores:values.slice(i*4+1,i*4+4).map(x=>x.value===''?NaN:Number(x.value))}));results=GradeTools.calculateGrades(data);
+ const values=$$('#student-inputs input');const data=Array.from({length:5},(_,i)=>({name:values[i*4].value,scores:values.slice(i*4+1,i*4+4).map(x=>x.value===''?NaN:Number(x.value))}));results=GradeTools.calculateGrades(data);
  $('#grade-error').textContent='';$('#grade-results').innerHTML=results.map(r=>'<tr><td>'+e(r.name)+'</td><td>'+e(r.scores.join(' / '))+'</td><td>'+r.average.toFixed(2)+'</td><td class="grade '+r.grade+'">'+r.grade+'</td></tr>').join('');
  $('#class-stats').innerHTML=metric((results.reduce((s,r)=>s+r.average,0)/5).toFixed(1),'Class average')+metric(results.filter(r=>r.grade!=='F').length+'/5','Passing');
  $('#distribution').innerHTML=['A','B','C','D','F'].map(g=>{const count=results.filter(r=>r.grade===g).length;return '<div class="grade-bar"><b>'+count+'</b><div class="bar-track"><div class="bar-fill" style="height:'+(count/5*100)+'%"></div></div>'+g+'</div>';}).join('');
@@ -609,8 +609,8 @@ function showModules(){
  let rows=evidence.modules,selected=0;
  const examples=["exports.add = (a,b) => a+b;\nexports.multiply = (a,b) => a*b;","exports = (a,b) => a+b;","module.exports = (a,b) => a+b;"];
  const notes=['The exported object has two functions. require(...).add(3,4) returns 7.','The alias is reassigned. The original exported object stays empty.','The exported value itself becomes a function. require(...)(3,4) returns 7.'];
- function paint(){const r=rows[selected];$('[data-mod]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.mod)===selected));$('#mod-stats').innerHTML=metric(r.type,'Type of import')+metric(r.keys.length,'Enumerable keys');$('#mod-result').textContent=pretty({type:r.type,keys:r.keys,callResult:r.output});$('#mod-note').textContent=notes[selected];$('#mod-code').innerHTML=code(examples[selected]);}
- $('[data-mod]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mod);paint();});paint();
+ function paint(){const r=rows[selected];$$('[data-mod]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.mod)===selected));$('#mod-stats').innerHTML=metric(r.type,'Type of import')+metric(r.keys.length,'Enumerable keys');$('#mod-result').textContent=pretty({type:r.type,keys:r.keys,callResult:r.output});$('#mod-note').textContent=notes[selected];$('#mod-code').innerHTML=code(examples[selected]);}
+ $$('[data-mod]').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.mod);paint();});paint();
  const rev=revision;nodeData('/api/modules',rows).then(x=>{if(rev===revision){rows=x;paint();}}).catch(err=>{if(rev===revision)errorText(err,'#mod-error');});
 }
 function showFiles(){renderFileLab();}
