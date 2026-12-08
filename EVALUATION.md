@@ -23,6 +23,14 @@ This repository contains my Web Programming exercises and projects. The [homepag
 | Git and deployment | `week10/` | Exercises, portfolio, Book Search and deployment evidence |
 | React introduction | `Week11 monday/project/src/` | StudentCard props and concept checks |
 | React components | `Week11 friday/project/src/` | Student Directory, ProductCard, Course Catalog, Gallery and examples |
+| React State | `week12/` | State and shopping cart exercises |
+| React Effects | `Week12_Friday/` | Effect lifecycle, cleanup and API fetching |
+| React Forms | `week13/` | Controlled forms and validation |
+| React Router | [Portfolio practice](https://sudip09-sys.github.io/Portfolio/week13-friday/practice) | Navigation, nested and dynamic routes |
+| React API integration | `Week14_Friday/source/` | Request race, JSONPlaceholder, decoding, HTTP diagnostics, GitHub explorer |
+| Node.js | `Week14_NodeJS/` | HTTP server, grade CLI, filesystem, CommonJS, dependency hygiene |
+| Floodline | `teamproject/floodline/` | Campaign and evacuation simulation |
+| Surround Sound | `surround-sound/` | Final project showcase, report and presentation |
 | Team project | `teamproject/` | Memory Match engine, rendering, tests, report and presentation |
 | Portfolio React section | `week10/portfolio/src/` | Reusable project cards, technology filters and project details inside the portfolio |
 
@@ -57,3 +65,10 @@ The root command checks local HTML targets and JavaScript syntax, then runs the 
 ## Scope
 
 Checks help verify code and links; marks depend on the instructor's task list. API examples need internet access. Generated profiles and practice scores are demonstration data. Saved Lighthouse results apply to the dates and URLs recorded in those reports.
+
+## Week 14 demonstration
+
+- Monday: run the request race, fetch a valid and invalid post, compare the JSON decoding methods, inspect HTTP status/content-type and filter GitHub repositories.
+- Friday: send requests to the required routes, compare sequential/concurrent requests, run the eight route checks, calculate and export grades, inspect CommonJS exports, and scan a directory.
+- For actual Node HTTP and filesystem operations use the local server described in [Node Workshop README](Week14_NodeJS/README.md). The published browser preview is not a live Node server.
+- For every tracked source, asset, assignment and report, see [repository inventory](REPOSITORY_STRUCTURE.md).

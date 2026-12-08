@@ -64,3 +64,41 @@ npm run dev
 Use the same commands inside `Week11 monday/project` for Monday. After editing, run `npm run build` inside that project. Its postbuild script copies output into the published parent folder. Commit source and generated output together.
 
 See [EVALUATION.md](EVALUATION.md) for the folder guide and demonstration checklist.
+
+## Recent coursework and project source
+
+| Project | Location |
+|---|---|
+| React State | `week12/` |
+| React Effects | `Week12_Friday/` |
+| React Forms | `week13/` |
+| React Router portfolio | [Portfolio repository](https://github.com/sudip09-sys/Portfolio) |
+| Week 14 Monday Fetch Studio | `Week14_Friday/source/` |
+| Week 14 Friday Node Workshop | `Week14_NodeJS/` |
+| Floodline | `teamproject/floodline/src/` |
+| Memory Match backend | [Backend README](teamproject/backend/README.md) |
+| Surround Sound | [Dedicated repository](https://github.com/sudip09-sys/Surround_Sound) |
+
+Week 14 Monday:
+
+```sh
+cd Week14_Friday/source
+npm ci
+npm test
+npm run dev
+```
+
+Run `npm run build` to generate the Vite distribution. The existing public entry and assets are in the parent directory; see [Fetch Studio README](Week14_Friday/README.md).
+
+Week 14 Friday (from the root):
+
+```sh
+cd Week14_NodeJS
+npm ci
+npm test
+npm start
+```
+
+Open http://localhost:3000/lab/ for the actual Node server. Run `npm run record` to generate fresh evidence. [Offline preview](Week14_NodeJS/offline.html) works without installing Node; the GitHub Pages version uses a browser routing simulation, not a hosted backend.
+
+[Complete file inventory](REPOSITORY_STRUCTURE.md).

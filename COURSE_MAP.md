@@ -197,3 +197,54 @@ The retained Lighthouse files measure the original `/Portfolio/` deployment, not
 
 - [Monday React foundations](<Week11 monday/review.html>)
 - [Friday Component Lab](<Week11 friday/examples.html>)
+
+## Week 12 Monday — React State
+
+- [State workshop](week12/index.html)
+- [Historical Week 12 entry](week12_2/index.html)
+
+## Week 12 Friday — React Effects
+
+- [Effects workshop and weather dashboard](Week12_Friday/index.html)
+- [Effects source](Week12_Friday/effects.mjs)
+
+## Week 13 Monday — React Forms
+
+- [Forms workshop](week13/index.html)
+- [Forms source](week13/forms.js)
+
+## Week 13 Friday — React Router
+
+- [Personal portfolio and routing](https://sudip09-sys.github.io/Portfolio/week13-friday/)
+- [Practice exercises](https://sudip09-sys.github.io/Portfolio/week13-friday/practice)
+
+## Week 14 Monday — API integration
+
+The existing directory name is Week14_Friday; it contains the Monday API work.
+
+- [Fetch Studio](Week14_Friday/index.html)
+- [React source, tests and setup](Week14_Friday/README.md)
+- [Repository explorer](https://sudip09-sys.github.io/WebProgramming/Week14_Friday/#/explorer)
+- [Personal portfolio projects](https://sudip09-sys.github.io/Portfolio/week14-friday/#/projects)
+
+## Week 14 Friday — Node.js
+
+- [Node Workshop](Week14_NodeJS/index.html)
+- [HTTP server](Week14_NodeJS/server.js)
+- [Student Grade Calculator CLI](Week14_NodeJS/grades.js)
+- [File reading comparison](Week14_NodeJS/exercises/read-modes.js)
+- [CommonJS exports](Week14_NodeJS/exercises/module-check.js)
+- [Directory scanner](Week14_NodeJS/exercises/list-files.js)
+- [Dependency footprint](Week14_NodeJS/exercises/dependency-size.js)
+- [Optional CLI practice](Week14_NodeJS/exercises/optional/)
+- [Offline preview](Week14_NodeJS/offline.html)
+- [Node runtime journal](https://sudip09-sys.github.io/Portfolio/week14-nodejs/)
+
+## Final and team project resources
+
+- [Arcade](teamproject/arcade.html) · [Memory Match](teamproject/index.html) · [Online rooms](teamproject/rooms.html)
+- [Floodline](teamproject/floodline/index.html)
+- [Team report](teamproject/report.html) · [Presentation](teamproject/presentation.html) · [Submission](teamproject/submission.html)
+- [Surround Sound](surround-sound/index.html) · [Report](surround-sound/Surround-Sound-Project-Report.pdf) · [Presentation](surround-sound/Surround-Sound-Presentation.pptx)
+
+For every individual tracked file (including compatibility folders, source and evidence), see [complete repository inventory](REPOSITORY_STRUCTURE.md).
